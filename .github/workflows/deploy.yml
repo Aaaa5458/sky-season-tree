@@ -15,6 +15,8 @@ concurrency:
 env:
   # 完整图鉴源码 + 二进制素材包（含 seasons.ts 数据、OG 图、光翼图标）；仅当仓库缺少 src/gallery/seasons.ts 时下载一次
   GALLERY_RELEASE_URL: "https://aka.doubaocdn.com/s/gTKF2YBzYp"
+  # 国服专版图鉴源码更新包（只含文本源码；CI 首次运行覆盖后写 .gallery-cn 标记）
+  CN_GALLERY_URL: "https://aka.doubaocdn.com/s/XeMgABIRC5"
 
 jobs:
   build:
@@ -29,7 +31,6 @@ jobs:
           persist-credentials: true
 
       - name: Fetch gallery release sources (first run) and restore Vite entry
-        id: prepare
         run: |
           set -euo pipefail
           if [ ! -f src/gallery/seasons.ts ]; then
@@ -39,6 +40,12 @@ jobs:
             echo "fetched=true" >> "$GITHUB_OUTPUT"
           else
             echo "Gallery sources already present in repo."
+          fi
+          if [ ! -f .gallery-cn ]; then
+            echo "Applying CN-only gallery source update..."
+            curl -fsSL --retry 5 --retry-delay 4 --retry-all-errors -o /tmp/gallery-cn.zip "$CN_GALLERY_URL"
+            unzip -oq /tmp/gallery-cn.zip -d .
+            touch .gallery-cn
           fi
           test -f src/App.tsx
           test -f src/gallery/seasons.ts
@@ -50,6 +57,7 @@ jobs:
           rm -f public/sky/hero.webp public/sky/og-cover.jpg public/sky/season-necklace.jpg
           cp scripts/index.source.html index.html
           grep -q '/src/main.tsx' index.html
+        id: prepare
 
       - name: Commit gallery sources back to repository
         continue-on-error: true
@@ -57,7 +65,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A src public scripts/index.source.html
+          git add -A src public scripts/index.source.html .gallery-cn
           if git diff --cached --quiet; then
             echo "Nothing new to commit."
             exit 0
@@ -88,8 +96,10 @@ jobs:
           test -f dist/sky/og-atlas.jpg
           grep -q './assets/index-' dist/index.html
           grep -q '光遇季节图鉴' dist/index.html
+          grep -q '国服 31 个季节徽章与档案' dist/index.html
           if grep -q '/src/main.tsx' dist/index.html; then echo "dist/index.html still references dev entry" >&2; exit 1; fi
           if grep -qE '圣诞|星河树|豆包|doubao' dist/index.html; then echo "dist/index.html contains forbidden legacy text" >&2; exit 1; fi
+          if grep -Rq '国际服' src dist; then echo "CN-only gallery still contains 国际服 text" >&2; exit 1; fi
           ls -la dist dist/sky dist/assets | head -40
 
       # 兼容当前 Pages 设置：Source 是 legacy main / (root)，所以把 dist/ 生产构建产物同步回 main 根目录
