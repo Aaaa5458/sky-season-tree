@@ -15,8 +15,8 @@ concurrency:
 env:
   # 完整图鉴源码 + 二进制素材包（含 seasons.ts 数据、OG 图、光翼图标）；仅当仓库缺少 src/gallery/seasons.ts 时下载一次
   GALLERY_RELEASE_URL: "https://aka.doubaocdn.com/s/gTKF2YBzYp"
-  # 国服专版图鉴源码更新包（只含文本源码；CI 首次运行覆盖后写 .gallery-cn 标记）
-  CN_GALLERY_URL: "https://aka.doubaocdn.com/s/XeMgABIRC5"
+  # 国服专版图鉴源码更新包 v2（补起止时间与毕业礼；CI 首次运行覆盖后写 .gallery-cn-v2 标记）
+  CN_GALLERY_URL: "https://aka.doubaocdn.com/s/XBiuWF7kwp"
 
 jobs:
   build:
@@ -41,11 +41,11 @@ jobs:
           else
             echo "Gallery sources already present in repo."
           fi
-          if [ ! -f .gallery-cn ]; then
+          if [ ! -f .gallery-cn-v2 ]; then
             echo "Applying CN-only gallery source update..."
             curl -fsSL --retry 5 --retry-delay 4 --retry-all-errors -o /tmp/gallery-cn.zip "$CN_GALLERY_URL"
             unzip -oq /tmp/gallery-cn.zip -d .
-            touch .gallery-cn
+            touch .gallery-cn-v2
           fi
           test -f src/App.tsx
           test -f src/gallery/seasons.ts
@@ -65,7 +65,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A src public scripts/index.source.html .gallery-cn
+          git add -A src public scripts/index.source.html .gallery-cn-v2
           if git diff --cached --quiet; then
             echo "Nothing new to commit."
             exit 0
