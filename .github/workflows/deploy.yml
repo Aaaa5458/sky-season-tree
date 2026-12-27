@@ -113,26 +113,63 @@ jobs:
 
       # 方案 B：若仓库已经允许通过 API 切换 Pages 构建类型，则尝试切到 GitHub Actions，
       # 随后由 deploy job 用 actions/deploy-pages 发布同一份 dist/。无权限时忽略，继续走方案 A。
-      - name: Try switching Pages build source to GitHub Actions
+      - name: Try switching Pages build source automatically
         id: pages_switch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -u
-          code=$(curl -s -o /tmp/patch-pages.json -w '%{http_code}' -X PATCH \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages" \
-            -d '{"build_type":"workflow"}' || echo "000")
-          echo "PATCH /pages -> HTTP ${code}"
-          head -c 500 /tmp/patch-pages.json || true
-          echo
-          if [ "${code}" = "204" ] || [ "${code}" = "200" ]; then
+          api="https://api.github.com/repos/${GITHUB_REPOSITORY}/pages"
+          call_patch() {
+            curl -s -o "$2" -w '%{http_code}' -X PATCH \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "$api" -d "$1" || echo "000"
+          }
+          # 尝试 1：把 Pages 构建类型切到 GitHub Actions（随后由 deploy job 发布 dist/）
+          code_bt=$(call_patch '{"build_type":"workflow"}' /tmp/patch-bt.json)
+          echo "PATCH build_type=workflow -> HTTP ${code_bt}"
+          head -c 400 /tmp/patch-bt.json || true; echo
+          switched=false
+          if [ "${code_bt}" = "204" ] || [ "${code_bt}" = "200" ]; then switched=true; fi
+
+          # 尝试 2：把 Pages 源切到 gh-pages / (root) 分支发布
+          code_src=$(call_patch '{"source":{"branch":"gh-pages","path":"/"}}' /tmp/patch-src.json)
+          echo "PATCH source=gh-pages -> HTTP ${code_src}"
+          head -c 400 /tmp/patch-src.json || true; echo
+          src_switched=false
+          if [ "${code_src}" = "204" ] || [ "${code_src}" = "200" ]; then src_switched=true; fi
+
+          if [ "${switched}" = "true" ]; then
             echo "switched=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Pages build source stays unchanged (expect manual switch to gh-pages branch)."
             echo "switched=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          # 把探测结果写入仓库根 deploy-status.json（[skip ci] 不触发新运行），供外部读取诊断
+          python3 - <<PY
+          import json, pathlib
+          def body(p):
+              try:
+                  return pathlib.Path(p).read_text(encoding='utf-8')[:800]
+              except Exception:
+                  return ''
+          json.dump({
+            "build_type_http": "${code_bt}",
+            "source_http": "${code_src}",
+            "build_type_body": body('/tmp/patch-bt.json'),
+            "source_body": body('/tmp/patch-src.json'),
+            "build_type_switched": "${switched}" == "true",
+            "source_switched": "${src_switched}" == "true",
+          }, open('deploy-status.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+          PY
+          git config user.name "github-actions[bot]" || true
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com" || true
+          if ! git diff --quiet deploy-status.json 2>/dev/null || [ ! -f deploy-status.json ]; then
+            git add deploy-status.json
+            git commit -m "chore: record pages switch status [skip ci]" || true
+            git push origin HEAD:main || true
           fi
 
       - name: Configure GitHub Pages
