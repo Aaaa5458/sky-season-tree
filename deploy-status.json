@@ -1,11 +1,9 @@
 {
-  "checked_at": "2026-12-27T10:51:20.692353Z",
+  "checked_at": "2026-12-27T10:53:48.853530Z",
   "get_http": "200",
-  "get_body": "{\n  \"url\": \"https://api.github.com/repos/Aaaa5458/sky-season-tree/pages\",\n  \"status\": \"building\",\n  \"cname\": null,\n  \"custom_404\": false,\n  \"html_url\": \"https://aaaa5458.github.io/sky-season-tree/\",\n  \"build_type\": \"legacy\",\n  \"source\": {\n    \"branch\": \"main\",\n    \"path\": \"/\"\n  },\n  \"public\": true,\n  \"protected_domain_state\": null,\n  \"pending_domain_unverified_at\": null,\n  \"https_enforced\": true\n}\n",
+  "get_body": "{\n  \"url\": \"https://api.github.com/repos/Aaaa5458/sky-season-tree/pages\",\n  \"status\": \"errored\",\n  \"cname\": null,\n  \"custom_404\": false,\n  \"html_url\": \"https://aaaa5458.github.io/sky-season-tree/\",\n  \"build_type\": \"legacy\",\n  \"source\": {\n    \"branch\": \"main\",\n    \"path\": \"/\"\n  },\n  \"public\": true,\n  \"protected_domain_state\": null,\n  \"pending_domain_unverified_at\": null,\n  \"https_enforced\": true\n}\n",
   "build_type_http": "404",
   "build_type_body": "{\n  \"message\": \"Not Found\",\n  \"documentation_url\": \"https://docs.github.com/rest\",\n  \"status\": \"404\"\n}",
-  "build_type_put_http": "403",
-  "build_type_put_body": "{\n  \"message\": \"Resource not accessible by integration\",\n  \"documentation_url\": \"https://docs.github.com/rest/pages/pages#update-information-about-a-apiname-pages-site\",\n  \"status\": \"403\"\n}\n",
   "source_http": "404",
   "source_body": "{\n  \"message\": \"Not Found\",\n  \"documentation_url\": \"https://docs.github.com/rest\",\n  \"status\": \"404\"\n}",
   "build_type_switched": false,
