@@ -20,6 +20,8 @@ env:
 
 jobs:
   build:
+    # 防止「发布产物回写 main」产生的 bot 提交再次触发本工作流（避免循环）
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     outputs:
       pages_switched: ${{ steps.pages_switch.outputs.switched }}
@@ -29,6 +31,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: true
+
+      # main 根目录现在存放生产构建产物（供 Pages legacy 源 main/(root) 直接服务）；
+      # Vite 源码入口以模板形式保存在 scripts/index.source.html，构建前先还原。
+      - name: Restore Vite source HTML entry
+        run: |
+          set -euo pipefail
+          test -f scripts/index.source.html
+          cp scripts/index.source.html index.html
+          grep -q '/src/main.tsx' index.html
 
       - name: Bootstrap full sources if repository is not yet populated
         id: bootstrap
@@ -94,6 +105,30 @@ jobs:
           if grep -q '/src/main.tsx' dist/index.html; then echo "dist/index.html still references dev entry" >&2; exit 1; fi
           ls -la dist dist/sky dist/assets | head -40
 
+      # 方案 0（兼容当前 Pages 设置）：仓库 Pages 的 Source 当前是 main / (root) 且 GITHUB_TOKEN 无法改设置，
+      # 因此把 dist/ 生产构建产物同步回 main 根目录（index.html + assets/ + sky/ 等，源码模板留在 scripts/index.source.html），
+      # 让 GitHub Pages legacy 构建直接服务编译产物，而不再是 /src/main.tsx 开发入口。
+      - name: Publish production build to main root (Pages legacy main/root)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cp dist/index.html index.html
+          rm -rf assets icons sky
+          cp -r dist/assets dist/icons dist/sky .
+          cp dist/favicon.png dist/manifest.webmanifest .
+          touch .nojekyll
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html assets icons sky favicon.png manifest.webmanifest .nojekyll
+          if git diff --cached --quiet; then
+            echo "main root already up to date with dist/."
+          else
+            git commit -m "chore: publish production build to main root"
+            git push origin HEAD:main
+            echo "main root updated with dist/ production build."
+          fi
+
       # 方案 A：把 dist/ 生产构建产物发布到 gh-pages 分支根目录。
       # Settings → Pages 的 Source 选择「Deploy from a branch → gh-pages / (root)」即可直接上线。
       - name: Publish production build to gh-pages branch
@@ -121,7 +156,6 @@ jobs:
           set -u
           api="https://api.github.com/repos/${GITHUB_REPOSITORY}/pages"
           auth=(-H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
-          # 先读取当前 Pages 配置
           code_get=$(curl -s -o /tmp/get-pages.json -w '%{http_code}' "${auth[@]}" "$api" || echo "000")
           echo "GET /pages -> HTTP ${code_get}"
           head -c 600 /tmp/get-pages.json || true; echo
@@ -130,38 +164,21 @@ jobs:
               "${auth[@]}" \
               "$api" -d "$1" || echo "000"
           }
-          call_put() {
-            curl -s -o "$2" -w '%{http_code}' -X PUT \
-              "${auth[@]}" \
-              "$api" -d "$1" || echo "000"
-          }
-          # 尝试 1：把 Pages 构建类型切到 GitHub Actions（随后由 deploy job 发布 dist/）
           code_bt=$(call_patch '{"build_type":"workflow"}' /tmp/patch-bt.json)
           echo "PATCH build_type=workflow -> HTTP ${code_bt}"
           head -c 600 /tmp/patch-bt.json || true; echo
           switched=false
           if [ "${code_bt}" = "204" ] || [ "${code_bt}" = "200" ]; then switched=true; fi
-          if [ "${switched}" = "false" ]; then
-            code_put=$(call_put '{"build_type":"workflow"}' /tmp/put-bt.json)
-            echo "PUT build_type=workflow -> HTTP ${code_put}"
-            head -c 600 /tmp/put-bt.json || true; echo
-            if [ "${code_put}" = "204" ] || [ "${code_put}" = "200" ] || [ "${code_put}" = "201" ]; then switched=true; fi
-          fi
-
-          # 尝试 2：把 Pages 源切到 gh-pages / (root) 分支发布
           code_src=$(call_patch '{"source":{"branch":"gh-pages","path":"/"}}' /tmp/patch-src.json)
           echo "PATCH source=gh-pages -> HTTP ${code_src}"
           head -c 600 /tmp/patch-src.json || true; echo
           src_switched=false
           if [ "${code_src}" = "204" ] || [ "${code_src}" = "200" ]; then src_switched=true; fi
-
           if [ "${switched}" = "true" ]; then
             echo "switched=true" >> "$GITHUB_OUTPUT"
           else
             echo "switched=false" >> "$GITHUB_OUTPUT"
           fi
-
-          # 把探测结果写入仓库根 deploy-status.json（[skip ci] 不触发新运行），供外部读取诊断
           python3 - <<PY
           import json, pathlib, datetime
           def body(p):
@@ -175,16 +192,12 @@ jobs:
             "get_body": body('/tmp/get-pages.json'),
             "build_type_http": "${code_bt}",
             "build_type_body": body('/tmp/patch-bt.json'),
-            "build_type_put_http": "${code_put:-skip}",
-            "build_type_put_body": body('/tmp/put-bt.json'),
             "source_http": "${code_src}",
             "source_body": body('/tmp/patch-src.json'),
             "build_type_switched": "${switched}" == "true",
             "source_switched": "${src_switched}" == "true",
           }, open('deploy-status.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
           PY
-          git config user.name "github-actions[bot]" || true
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com" || true
           git add -f deploy-status.json
           git commit -m "chore: record pages switch status [skip ci]" || true
           git push origin HEAD:main || true
