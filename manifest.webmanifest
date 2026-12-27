@@ -1,6 +1,7 @@
 {
-  "name": "光遇 · 季节星河树",
-  "short_name": "季节星河树",
+  "name": "光遇季节图鉴",
+  "short_name": "季节图鉴",
+  "description": "按上线时间收录光遇 31 个季节的项链徽章与季节档案",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#1c070b",
