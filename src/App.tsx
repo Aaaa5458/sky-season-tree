@@ -7,16 +7,6 @@ function formatDate(iso: string): string {
   return `${y}.${m}.${d}`;
 }
 
-function daysBetween(start: string, end: string): number {
-  const a = Date.parse(`${start}T00:00:00Z`);
-  const b = Date.parse(`${end}T00:00:00Z`);
-  return Math.round((b - a) / 86_400_000);
-}
-
-function shortEn(nameEn: string): string {
-  return nameEn.replace(/^Season of /, '').replace(/^Season /, '');
-}
-
 function SeasonBadge({ season, big = false }: { season: Season; big?: boolean }) {
   return (
     <span className={big ? 'badge-frame badge-frame--big' : 'badge-frame'}>
@@ -48,7 +38,6 @@ function SeasonDetail({
   onStep: (delta: number) => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const days = daysBetween(season.start, season.end);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -78,25 +67,22 @@ function SeasonDetail({
           <div className="modal-title-col">
             <span className="season-chip">
               <span className="chip-dot" aria-hidden="true" />
-              {season.year} · 国际服
+              {season.year} · 国服
             </span>
             <h2 id="season-modal-title">{season.nameZh}</h2>
             <p className="modal-en">{season.nameEn}</p>
-            {season.aliasZh ? <p className="modal-alias">又称：{season.aliasZh}</p> : null}
             <dl className="fact-grid">
               <div>
-                <dt>上线时间</dt>
-                <dd>
-                  {formatDate(season.start)} — {formatDate(season.end)}
-                </dd>
+                <dt>国服上线时间</dt>
+                <dd>{formatDate(season.start)}</dd>
               </div>
               <div>
-                <dt>季节时长</dt>
-                <dd>约 {days} 天（{Math.round(days / 7)} 周）</dd>
-              </div>
-              <div>
-                <dt>上线年份</dt>
+                <dt>国服上线年份</dt>
                 <dd>{season.year} 年</dd>
+              </div>
+              <div>
+                <dt>国服状态</dt>
+                <dd>{season.ongoing ? '进行中' : '已结束'}</dd>
               </div>
               <div>
                 <dt>季节场景</dt>
@@ -149,7 +135,7 @@ function SeasonDetail({
           <button type="button" className="nav-btn" onClick={() => onStep(-1)}>
             <span aria-hidden="true">←</span> 上一季
           </button>
-          <span className="foot-note">时间按国际服记录 · 中文名为国服常用名</span>
+          <span className="foot-note">仅收录网易国服已上线季节 · 时间按国服版本记录</span>
           <button type="button" className="nav-btn" onClick={() => onStep(1)}>
             下一季 <span aria-hidden="true">→</span>
           </button>
@@ -223,14 +209,15 @@ export default function App() {
         </div>
         <p className="hero-eyebrow">SKY · CHILDREN OF THE LIGHT</p>
         <h1 className="hero-title">光遇季节图鉴</h1>
+        <p className="hero-server">国服季节图鉴 · 网易国服</p>
         <p className="hero-sub">一路有光 · 所遇皆星河</p>
-        <p className="hero-desc">循着季节项链上的徽记，重温从第一个季节到今天的每一段旅程。</p>
+        <p className="hero-desc">只收录网易国服已正式上线的季节，按国服上线顺序排列；从 2019 年的感恩季，到 2026 年正在进行的珍珠季。</p>
         <div className="hero-stats" aria-label="图鉴概览">
-          <span><b>{SEASONS.length}</b> 个季节</span>
+          <span><b>{SEASONS.length}</b> 个国服季节</span>
           <i aria-hidden="true" />
           <span><b>{yearRange}</b></span>
           <i aria-hidden="true" />
-          <span>按上线时间由早到晚</span>
+          <span>按国服上线顺序</span>
         </div>
       </header>
 
@@ -241,18 +228,18 @@ export default function App() {
           <span />
         </div>
         <div className="grid-head">
-          <h2>季节徽章 · 全部季节</h2>
-          <p>点击任意徽章，查看该季节的详细档案</p>
+          <h2>国服季节徽章 · 已上线全部季节</h2>
+          <p>点击任意徽章，查看该国服季节的详细档案</p>
         </div>
 
-        <section className="season-grid" aria-label="光遇季节列表">
+        <section className="season-grid" aria-label="光遇国服季节列表">
           {SEASONS.map((season, index) => (
             <button
               key={season.id}
               type="button"
               className="season-card"
               data-season={index}
-              aria-label={`第 ${season.id} 季 ${season.nameZh} ${season.year}，点击查看详情`}
+              aria-label={`第 ${season.id} 季 ${season.nameZh} ${season.year} 国服，点击查看详情`}
               onClick={() => open(index)}
             >
               <span className="card-shine" aria-hidden="true" />
@@ -261,8 +248,7 @@ export default function App() {
               <span className="card-text">
                 <span className={season.nameZh.length > 5 ? 'card-name card-name--long' : 'card-name'}>{season.nameZh}</span>
                 <span className="card-meta">
-                  <span className="card-year">{season.year}</span>
-                  <span className="card-en">{shortEn(season.nameEn)}</span>
+                  <span className="card-year">{season.year} · 国服</span>
                 </span>
               </span>
               <span className="card-cue" aria-hidden="true">查看详情 →</span>
@@ -272,9 +258,9 @@ export default function App() {
 
         <footer className="page-foot">
           <div className="foot-wing" aria-hidden="true">✦</div>
-          <p>共收录 {SEASONS.length} 个季节 · {yearRange}</p>
+          <p>共收录 {SEASONS.length} 个国服已上线季节 · {yearRange}</p>
           <p className="foot-small">
-            季节顺序与上线时间依据 Sky 官方公告及公开 Wiki 核对整理，时间以国际服为准；中文名采用国服 / 华语玩家常用名。
+            仅收录网易国服已上线季节，按国服实际上线顺序排列；中文名、上线时间与年份均以国服版本为准。
           </p>
         </footer>
       </main>
