@@ -8,8 +8,14 @@ export interface Season {
   year: number;
   /** 国服上线日期（YYYY-MM-DD） */
   start: string;
-  /** 截至 2026-12-27 仍在进行中 */
+  /** 国服结束日期（YYYY-MM-DD）；null 表示官方未公布 */
+  end: string | null;
+  /** 该结束日期为官方公告的预计结束日（当前进行中季节） */
+  endExpected?: boolean;
+  /** 当前仍在进行中 */
   ongoing?: boolean;
+  /** 毕业礼清单（国服向导兑换表 / 官方通用名称） */
+  gifts: string[];
   location: string;
   theme: string;
   highlights: string[];
@@ -26,6 +32,10 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Gratitude",
     "year": 2019,
     "start": "2019-06-21",
+    "end": "2019-08-19",
+    "gifts": [
+      "毕业面具"
+    ],
     "location": "天空王国 · 六大领域",
     "theme": "国服正式上线后的首个季节。六位来自远方的先灵带着礼物散落天空王国，邀请旅人重温他们的记忆，以感恩之心分享旅途中的温暖。",
     "highlights": [
@@ -51,6 +61,10 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Lightseekers",
     "year": 2019,
     "start": "2019-10-10",
+    "end": "2019-12-04",
+    "gifts": [
+      "毕业手持"
+    ],
     "location": "雨林及各大领域",
     "theme": "以雨林为灵感的寻光者季节。六位寻光者带来伙伴动作、站姿与叫声互动，邀请玩家一同追逐散落世间的光。",
     "highlights": [
@@ -76,6 +90,10 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Belonging",
     "year": 2019,
     "start": "2019-12-19",
+    "end": "2020-02-07",
+    "gifts": [
+      "毕业大型家具"
+    ],
     "location": "天空王国 · 各大领域",
     "theme": "一家人的六位先灵失散在天空王国各地，旅人结伴帮他们重聚，回到归属向导身边，讲述关于家、亲情与团聚的温暖故事。",
     "highlights": [
@@ -102,6 +120,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Rhythm",
     "year": 2020,
     "start": "2020-03-12",
+    "end": "2020-05-21",
+    "gifts": [
+      "毕业面具",
+      "毕业发型"
+    ],
     "location": "遇境 · 冰场与剧团舞台",
     "theme": "以音乐、舞蹈与剧团为主题，翻新自早期测试季的「凛冬」先灵并加入新的收集品，在冰雪与旋律中开启一场舞台巡演。",
     "highlights": [
@@ -128,6 +151,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Enchantment",
     "year": 2020,
     "start": "2020-05-28",
+    "end": "2020-08-05",
+    "gifts": [
+      "毕业耳饰",
+      "毕业发型"
+    ],
     "location": "失落方舟（暮土）",
     "theme": "一队神秘先灵的船只坠落在暮土荒漠，玩家乘船前往「失落方舟 / 遗忘方舟」，逐步解开他们的故事与魔法谜题。",
     "highlights": [
@@ -154,6 +182,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Sanctuary",
     "year": 2020,
     "start": "2020-09-03",
+    "end": "2020-11-12",
+    "gifts": [
+      "毕业手持",
+      "毕业斗篷"
+    ],
     "location": "圣域群岛 / 圣岛（云野）",
     "theme": "充满避暑度假气息的季节。六位先灵在云野新增的圣域群岛静修观光，在瀑布、沙滩与浮岛之间享受一段松弛的夏日时光。",
     "highlights": [
@@ -180,6 +213,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Prophecy",
     "year": 2020,
     "start": "2020-11-26",
+    "end": "2021-02-03",
+    "gifts": [
+      "毕业手持",
+      "毕业面具"
+    ],
     "location": "预言山谷（晨岛）",
     "theme": "补完天空王国起源传说的季节。晨岛「预言山谷」中，四位先知分别以水、土、风、火试炼考验旅人，揭示王国的古老预言。",
     "highlights": [
@@ -204,6 +242,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Dreams",
     "year": 2021,
     "start": "2021-02-06",
+    "end": "2021-04-16",
+    "gifts": [
+      "毕业面具",
+      "毕业斗篷"
+    ],
     "location": "圆梦村与隐士山谷（霞谷）",
     "theme": "一位年轻滑冰者梦想在霞谷竞技场演出。玩家沿着训练与成长的故事线陪伴她一路前行，直到梦想在烟花中成真。",
     "highlights": [
@@ -228,6 +271,13 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Assembly",
     "year": 2021,
     "start": "2021-04-28",
+    "end": "2021-07-13",
+    "gifts": [
+      "毕业面具",
+      "毕业发型",
+      "毕业手持",
+      "毕业斗篷"
+    ],
     "location": "大树屋（雨林）",
     "theme": "雨林中的童子军先灵邀请旅人合力搭建并装饰一间树屋，让朋友们重新聚在一起，围绕「协作、重建与相聚」展开故事。",
     "highlights": [
@@ -254,6 +304,12 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of The Little Prince",
     "year": 2021,
     "start": "2021-07-20",
+    "end": "2021-10-13",
+    "gifts": [
+      "毕业发型",
+      "毕业裤子",
+      "毕业小型家具"
+    ],
     "location": "星光沙漠（知识库 / 禁阁）",
     "theme": "与安托万·德·圣-埃克苏佩里《小王子》联动。小王子作为 NPC 与玩家结伴，玫瑰担任季节向导，在星光沙漠重走小说中六个角色的故事。",
     "highlights": [
@@ -280,6 +336,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Flight",
     "year": 2021,
     "start": "2021-10-14",
+    "end": "2022-01-05",
+    "gifts": [
+      "毕业裤子",
+      "毕业发饰"
+    ],
     "location": "风之大道（雨林云海）",
     "theme": "雨林云海中的飞鸟先灵小队，乘着气流在浮岛之间开辟航线，探索与光之生物共生的生活，把各个远方重新连接起来。",
     "highlights": [
@@ -304,6 +365,12 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Abyss",
     "year": 2022,
     "start": "2022-01-20",
+    "end": "2022-04-13",
+    "gifts": [
+      "毕业耳饰",
+      "毕业斗篷",
+      "毕业面具"
+    ],
     "location": "宝藏礁（暮土）",
     "theme": "暮土「宝藏礁」上一支拾荒者小队，探寻海域深处的秘密与宝藏。潜入海底，在幽暗海流中寻找被遗忘的故事。",
     "highlights": [
@@ -328,6 +395,12 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Performance",
     "year": 2022,
     "start": "2022-04-28",
+    "end": "2022-07-20",
+    "gifts": [
+      "毕业面具",
+      "毕业发型",
+      "毕业斗篷"
+    ],
     "location": "乡村剧场（霞谷圆梦村）",
     "theme": "一群年轻舞台先灵共享对戏剧与音乐的热情，在剧团中从独自练习走向彼此合作，在乡村剧场完成属于他们的演出。",
     "highlights": [
@@ -352,6 +425,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Shattering",
     "year": 2022,
     "start": "2022-08-05",
+    "end": "2022-10-30",
+    "gifts": [
+      "毕业斗篷1",
+      "毕业斗篷2"
+    ],
     "location": "天空王国 · 除晨岛外各领域",
     "theme": "伊甸之眼崩裂的碎片携黑暗降临王国，旅人在各领域的碎片事件中清理黑暗、找回被冻结的远古记忆，直面光与暗的循环。",
     "highlights": [
@@ -376,6 +454,12 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of AURORA",
     "year": 2022,
     "start": "2022-11-03",
+    "end": "2023-01-15",
+    "gifts": [
+      "毕业发型",
+      "毕业裤子",
+      "毕业斗篷"
+    ],
     "location": "霞谷竞技场",
     "theme": "与挪威歌手 AURORA 联动，以音乐讲述先祖在挣扎与失去中怀抱希望的记忆；夜晚的霞谷竞技场化作歌声与极光交汇的舞台。",
     "highlights": [
@@ -400,6 +484,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Remembrance",
     "year": 2023,
     "start": "2023-01-19",
+    "end": "2023-04-19",
+    "gifts": [
+      "毕业颈饰",
+      "毕业大型家具"
+    ],
     "location": "庇护所（禁阁）",
     "theme": "在禁阁新增的「庇护所」中，陪伴经历过动荡与失去的季节先灵，用共享空间为他们搭建慰藉的居所，重拾记忆碎片。",
     "highlights": [
@@ -424,6 +513,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Passage",
     "year": 2023,
     "start": "2023-04-27",
+    "end": "2023-07-19",
+    "gifts": [
+      "毕业面具",
+      "毕业斗篷"
+    ],
     "location": "夜行石（晨岛）",
     "theme": "黄昏入夜后，在晨岛「夜行石」与四位年轻先灵结伴，完成一段段成长仪式，学习如何走向彼此、不落下任何一人。",
     "highlights": [
@@ -448,6 +542,12 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Moments",
     "year": 2023,
     "start": "2023-07-27",
+    "end": "2023-10-11",
+    "gifts": [
+      "毕业面饰",
+      "毕业手持",
+      "毕业发饰"
+    ],
     "location": "云峰（云野）",
     "theme": "追随先灵足迹，以相机探索并记录云野「云峰」的辽阔山景、光之生物与山间朝圣旅程，把转瞬即逝的光阴留在镜头里。",
     "highlights": [
@@ -472,6 +572,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Revival",
     "year": 2023,
     "start": "2023-10-19",
+    "end": "2024-01-10",
+    "gifts": [
+      "毕业发型",
+      "毕业斗篷"
+    ],
     "location": "云巢（花鸟乡）",
     "theme": "重建承载 Sky 历史的废弃村落「云巢 / 花鸟乡」，让它重新成为先灵与光之子共聚的城镇中心，在熟悉的老地方找回归属。",
     "highlights": [
@@ -492,6 +597,12 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of the Nine-Colored Deer",
     "year": 2024,
     "start": "2024-01-15",
+    "end": "2024-04-07",
+    "gifts": [
+      "毕业发型",
+      "毕业裤子",
+      "毕业斗篷"
+    ],
     "location": "月牙绿洲",
     "theme": "改编自敦煌《鹿王本生》壁画与上海美术电影制片厂动画《九色鹿》，在月牙绿洲重现九色鹿救人、被背叛与追捕的传说。",
     "highlights": [
@@ -516,6 +627,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Nesting",
     "year": 2024,
     "start": "2024-04-25",
+    "end": "2024-07-17",
+    "gifts": [
+      "毕业裤子",
+      "毕业小型家具"
+    ],
     "location": "筑巢工坊 · 云巢",
     "theme": "在云巢布置「筑巢工坊」，并打造属于自己的小屋（Nest），用家具与摆件装点个人共享空间，邀请想要相伴的人来家里做客。",
     "highlights": [
@@ -536,6 +652,12 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Duets",
     "year": 2024,
     "start": "2024-07-23",
+    "end": "2024-10-07",
+    "gifts": [
+      "毕业小型家具",
+      "毕业斗篷",
+      "毕业大型家具"
+    ],
     "location": "音乐厅（云巢）",
     "theme": "两位因音乐结缘的先灵——大提琴手与钢琴家，在云巢音乐厅重聚，以琴声重现童年借海螺聆听音乐的羁绊，完成一场跨越时光的合奏。",
     "highlights": [
@@ -557,6 +679,12 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Moomin",
     "year": 2024,
     "start": "2024-10-18",
+    "end": "2025-01-06",
+    "gifts": [
+      "毕业手持",
+      "毕业小型家具",
+      "毕业裤子"
+    ],
     "location": "姆明谷（Moominvalley）",
     "theme": "与托芙·扬松笔下的姆明谷角色同行，帮助「看不见的孩子」妮妮（Ninny）重拾面容与色彩，讲述友谊、接纳与善意带来的改变。",
     "highlights": [
@@ -581,6 +709,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Radiance",
     "year": 2025,
     "start": "2025-01-21",
+    "end": "2025-04-14",
+    "gifts": [
+      "毕业斗篷",
+      "毕业面具"
+    ],
     "location": "染色工坊 · 云巢",
     "theme": "光谱色彩重新绽放在光之王国。在染色工坊采集彩色暗植物，收集蝴蝶光汁制作染料，为可染色外观重新配色。",
     "highlights": [
@@ -604,6 +737,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of the Blue Bird",
     "year": 2025,
     "start": "2025-04-24",
+    "end": "2025-07-09",
+    "gifts": [
+      "毕业面饰",
+      "毕业斗篷"
+    ],
     "location": "青鸟剧场（雨林）",
     "theme": "灵感源自莫里斯·梅特林克戏剧《青鸟》：雨林高地的孩童陷入深切忧伤，祖辈讲述能带来快乐的青鸟传说，玩家陪同家人踏上寻鸟之旅。",
     "highlights": [
@@ -630,6 +768,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of The Two Embers – Part 1",
     "year": 2025,
     "start": "2025-07-30",
+    "end": "2025-10-14",
+    "gifts": [
+      "毕业发饰",
+      "毕业斗篷"
+    ],
     "location": "光遇影院 · 往昔王都",
     "theme": "叙事、玩法与电影融合的季节：季节任务即 TGC 动画剧集《Sky: The Two Embers – Part 1》的章节，深入往昔繁华王都的世界。",
     "highlights": [
@@ -655,6 +798,12 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Migration",
     "year": 2025,
     "start": "2025-10-24",
+    "end": "2026-01-08",
+    "gifts": [
+      "毕业鞋子",
+      "毕业裤子",
+      "毕业面饰"
+    ],
     "location": "迁徙营地 · 暮土",
     "theme": "在浓雾笼罩的暮土与晨岛迁徙营地，随光之生物一同迁徙、寻找归途，体悟彼此与生灵之间的深层联结。",
     "highlights": [
@@ -680,6 +829,12 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Lightmending",
     "year": 2026,
     "start": "2026-01-23",
+    "end": "2026-04-09",
+    "gifts": [
+      "毕业面具",
+      "毕业发型",
+      "毕业斗篷"
+    ],
     "location": "残灯墟（禁阁）",
     "theme": "织光阁中承载故事的灯笼破碎暗淡、记忆光点流散。与好友协力进入「残灯墟」，借助各式织光装置寻回碎片、修复灯笼，寻回遗落的往昔。",
     "highlights": [
@@ -704,6 +859,11 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Carnival",
     "year": 2026,
     "start": "2026-04-23",
+    "end": "2026-07-08",
+    "gifts": [
+      "毕业发型",
+      "毕业斗篷"
+    ],
     "location": "漫游狂欢号",
     "theme": "友善的面孔归来，为全体光之子筹办演出：巡游狂欢船队「漫游狂欢号」抵达，玩家协助布置，并自创关卡，在笑声中尽情狂欢。",
     "highlights": [
@@ -728,6 +888,12 @@ export const SEASONS: Season[] = [
     "nameEn": "Dear Van Gogh",
     "year": 2026,
     "start": "2026-07-17",
+    "end": "2026-10-02",
+    "gifts": [
+      "毕业发型",
+      "毕业斗篷",
+      "毕业大型家具"
+    ],
     "location": "星夜画廊",
     "theme": "灵感源自文森特·梵高的画作、生平与遗产。跟随 Johanna 重读梵高写给弟弟提奥的书信，穿越荷兰乡村、巴黎、阿尔勒、杏树与麦田，让色彩重返灰暗大地。",
     "highlights": [
@@ -752,7 +918,14 @@ export const SEASONS: Season[] = [
     "nameEn": "Season of Pearl",
     "year": 2026,
     "start": "2026-10-22",
+    "end": "2027-01-13",
+    "endExpected": true,
     "ongoing": true,
+    "gifts": [
+      "毕业发饰",
+      "毕业小型家具",
+      "毕业斗篷"
+    ],
     "location": "老渔夫的小岛 · 远海",
     "theme": "结识老渔夫，聆听他的故事，一同踏上大海上的冒险；航海、寻珠，讲述穿越至暗之后仍不低头的倔强与勇气。",
     "highlights": [

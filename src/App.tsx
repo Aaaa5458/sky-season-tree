@@ -2,9 +2,28 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SEASONS, type Season } from './gallery/seasons';
 import './App.css';
 
-function formatDate(iso: string): string {
+function formatDate(iso: string | null): string {
+  if (!iso) return '待官方公布';
   const [y, m, d] = iso.split('-');
   return `${y}.${m}.${d}`;
+}
+
+function ClockIcon() {
+  return (
+    <svg className="h3-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3.5 2" />
+    </svg>
+  );
+}
+
+function GiftIcon() {
+  return (
+    <svg className="h3-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="4" y="10" width="16" height="10" rx="2" />
+      <path d="M12 10v10M4 10h16M12 10c-2-3.2-5-3.2-5-1.2s3 1.2 5 1.2c2 0 5 .8 5-1.2s-3-2-5 1.2" />
+    </svg>
+  );
 }
 
 function SeasonBadge({ season, big = false }: { season: Season; big?: boolean }) {
@@ -67,32 +86,63 @@ function SeasonDetail({
           <div className="modal-title-col">
             <span className="season-chip">
               <span className="chip-dot" aria-hidden="true" />
-              {season.year} · 国服
+              {season.year} · 国服 · {season.ongoing ? '进行中' : '已结束'}
             </span>
             <h2 id="season-modal-title">{season.nameZh}</h2>
             <p className="modal-en">{season.nameEn}</p>
-            <dl className="fact-grid">
+            <p className="modal-range">
+              国服时间 <b>{formatDate(season.start)}</b>
+              <i aria-hidden="true">—</i>
+              <b>{season.end ? formatDate(season.end) : '待官方公布'}</b>
+              {season.ongoing && season.endExpected ? <em>官方预计</em> : null}
+            </p>
+          </div>
+        </header>
+
+        <div className="modal-body">
+          <section className="detail-block detail-block--time">
+            <h3>
+              <ClockIcon />
+              时间
+            </h3>
+            <dl className="fact-grid fact-grid--detail">
               <div>
                 <dt>国服上线时间</dt>
                 <dd>{formatDate(season.start)}</dd>
               </div>
               <div>
-                <dt>国服上线年份</dt>
-                <dd>{season.year} 年</dd>
+                <dt>国服结束时间</dt>
+                <dd>
+                  {season.end ? formatDate(season.end) : '待官方公布'}
+                  {season.ongoing && season.endExpected ? <em className="fact-expected">官方预计</em> : null}
+                </dd>
               </div>
               <div>
                 <dt>国服状态</dt>
-                <dd>{season.ongoing ? '进行中' : '已结束'}</dd>
+                <dd>{season.ongoing ? (season.end ? '进行中' : '进行中 · 待官方公布') : '已结束'}</dd>
               </div>
               <div>
                 <dt>季节场景</dt>
                 <dd>{season.location}</dd>
               </div>
             </dl>
-          </div>
-        </header>
+          </section>
 
-        <div className="modal-body">
+          <section className="detail-block detail-block--gifts">
+            <h3>
+              <GiftIcon />
+              毕业礼
+            </h3>
+            <div className="gift-tags">
+              {season.gifts.map((gift) => (
+                <span className="gift-tag" key={gift}>
+                  {gift}
+                </span>
+              ))}
+            </div>
+            <p className="gift-note">毕业礼可在季节向导处用季节爱心兑换；名称按国服向导兑换表核对。</p>
+          </section>
+
           <section className="detail-block">
             <h3>
               <span className="h3-mark" aria-hidden="true">✦</span>
@@ -135,7 +185,7 @@ function SeasonDetail({
           <button type="button" className="nav-btn" onClick={() => onStep(-1)}>
             <span aria-hidden="true">←</span> 上一季
           </button>
-          <span className="foot-note">仅收录网易国服已上线季节 · 时间按国服版本记录</span>
+          <span className="foot-note">仅收录网易国服已上线季节 · 起止时间与毕业礼按国服版本记录</span>
           <button type="button" className="nav-btn" onClick={() => onStep(1)}>
             下一季 <span aria-hidden="true">→</span>
           </button>
@@ -211,7 +261,7 @@ export default function App() {
         <h1 className="hero-title">光遇季节图鉴</h1>
         <p className="hero-server">国服季节图鉴 · 网易国服</p>
         <p className="hero-sub">一路有光 · 所遇皆星河</p>
-        <p className="hero-desc">只收录网易国服已正式上线的季节，按国服上线顺序排列；从 2019 年的感恩季，到 2026 年正在进行的珍珠季。</p>
+        <p className="hero-desc">只收录网易国服已正式上线的季节，按国服上线顺序排列；每一季均标注国服起止时间与毕业礼，从 2019 年的感恩季到 2026 年正在进行的珍珠季。</p>
         <div className="hero-stats" aria-label="图鉴概览">
           <span><b>{SEASONS.length}</b> 个国服季节</span>
           <i aria-hidden="true" />
@@ -239,7 +289,7 @@ export default function App() {
               type="button"
               className="season-card"
               data-season={index}
-              aria-label={`第 ${season.id} 季 ${season.nameZh} ${season.year} 国服，点击查看详情`}
+              aria-label={`第 ${season.id} 季 ${season.nameZh} ${season.year} 国服，时间 ${formatDate(season.start)} 至 ${formatDate(season.end)}，毕业礼 ${season.gifts.join('、')}，点击查看详情`}
               onClick={() => open(index)}
             >
               <span className="card-shine" aria-hidden="true" />
@@ -249,6 +299,19 @@ export default function App() {
                 <span className={season.nameZh.length > 5 ? 'card-name card-name--long' : 'card-name'}>{season.nameZh}</span>
                 <span className="card-meta">
                   <span className="card-year">{season.year} · 国服</span>
+                </span>
+                <span className="card-dates" aria-label={`国服时间 ${formatDate(season.start)} 至 ${formatDate(season.end)}`}>
+                  <span>{formatDate(season.start)}</span>
+                  <i aria-hidden="true">—</i>
+                  <span>{season.end ? formatDate(season.end) : '待官方公布'}</span>
+                </span>
+                {season.ongoing ? (
+                  <span className="card-live">{season.end ? '进行中 · 结束日为官方预计' : '进行中 · 待官方公布'}</span>
+                ) : null}
+                <span className="card-gifts" aria-label={`毕业礼：${season.gifts.join('、')}`}>
+                  {season.gifts.map((gift) => (
+                    <span className="card-gift" key={gift}>{gift}</span>
+                  ))}
                 </span>
               </span>
               <span className="card-cue" aria-hidden="true">查看详情 →</span>
@@ -260,7 +323,7 @@ export default function App() {
           <div className="foot-wing" aria-hidden="true">✦</div>
           <p>共收录 {SEASONS.length} 个国服已上线季节 · {yearRange}</p>
           <p className="foot-small">
-            仅收录网易国服已上线季节，按国服实际上线顺序排列；中文名、上线时间与年份均以国服版本为准。
+            仅收录网易国服已上线季节，按国服实际上线顺序排列；中文名、起止时间、年份与毕业礼均以国服版本核对。
           </p>
         </footer>
       </main>
