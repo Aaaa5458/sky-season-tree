@@ -1,7 +1,7 @@
 {
-  "name": "光遇季节图鉴",
-  "short_name": "季节图鉴",
-  "description": "按上线时间收录光遇 31 个季节的项链徽章与季节档案",
+  "name": "光遇国服季节图鉴",
+  "short_name": "国服季节图鉴",
+  "description": "只收录网易国服已上线季节，按国服上线顺序展示 31 个季节的项链徽章与档案",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#1c070b",
