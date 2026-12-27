@@ -21,6 +21,8 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      pages_switched: ${{ steps.pages_switch.outputs.switched }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -83,22 +85,68 @@ jobs:
 
       - name: Verify build output
         run: |
+          set -euo pipefail
           test -f dist/index.html
           test -f dist/sky/hero.webp
           test -f dist/sky/icons/season-31.webp
+          # 确认 index.html 引用的是编译后的相对路径产物，而不是开发版 /src/main.tsx
+          grep -q './assets/index-' dist/index.html
+          if grep -q '/src/main.tsx' dist/index.html; then echo "dist/index.html still references dev entry" >&2; exit 1; fi
           ls -la dist dist/sky dist/assets | head -40
 
+      # 方案 A：把 dist/ 生产构建产物发布到 gh-pages 分支根目录。
+      # Settings → Pages 的 Source 选择「Deploy from a branch → gh-pages / (root)」即可直接上线。
+      - name: Publish production build to gh-pages branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd dist
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          touch .nojekyll
+          git add -A
+          git commit -m "chore: deploy production build to gh-pages [skip ci]"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
+          echo "gh-pages branch updated with dist/ production build."
+
+      # 方案 B：若仓库已经允许通过 API 切换 Pages 构建类型，则尝试切到 GitHub Actions，
+      # 随后由 deploy job 用 actions/deploy-pages 发布同一份 dist/。无权限时忽略，继续走方案 A。
+      - name: Try switching Pages build source to GitHub Actions
+        id: pages_switch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u
+          code=$(curl -s -o /tmp/patch-pages.json -w '%{http_code}' -X PATCH \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages" \
+            -d '{"build_type":"workflow"}' || echo "000")
+          echo "PATCH /pages -> HTTP ${code}"
+          head -c 500 /tmp/patch-pages.json || true
+          echo
+          if [ "${code}" = "204" ] || [ "${code}" = "200" ]; then
+            echo "switched=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Pages build source stays unchanged (expect manual switch to gh-pages branch)."
+            echo "switched=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Configure GitHub Pages
+        if: steps.pages_switch.outputs.switched == 'true'
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Upload GitHub Pages artifact
+        if: steps.pages_switch.outputs.switched == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
 
   deploy:
+    if: needs.build.outputs.pages_switched == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
