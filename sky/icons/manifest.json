@@ -1,0 +1,250 @@
+[
+  {
+    "id": "season-01",
+    "file": "icons/season-01.webp",
+    "x": 632,
+    "y": 302,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-02",
+    "file": "icons/season-02.webp",
+    "x": 581,
+    "y": 405,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-03",
+    "file": "icons/season-03.webp",
+    "x": 680,
+    "y": 405,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-04",
+    "file": "icons/season-04.webp",
+    "x": 535,
+    "y": 490,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-05",
+    "file": "icons/season-05.webp",
+    "x": 630,
+    "y": 498,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-06",
+    "file": "icons/season-06.webp",
+    "x": 730,
+    "y": 495,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-07",
+    "file": "icons/season-07.webp",
+    "x": 482,
+    "y": 592,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-08",
+    "file": "icons/season-08.webp",
+    "x": 582,
+    "y": 598,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-09",
+    "file": "icons/season-09.webp",
+    "x": 684,
+    "y": 595,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-10",
+    "file": "icons/season-10.webp",
+    "x": 785,
+    "y": 592,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-11",
+    "file": "icons/season-11.webp",
+    "x": 425,
+    "y": 695,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-12",
+    "file": "icons/season-12.webp",
+    "x": 508,
+    "y": 690,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-13",
+    "file": "icons/season-13.webp",
+    "x": 583,
+    "y": 692,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-14",
+    "file": "icons/season-14.webp",
+    "x": 686,
+    "y": 693,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-15",
+    "file": "icons/season-15.webp",
+    "x": 770,
+    "y": 695,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-16",
+    "file": "icons/season-16.webp",
+    "x": 850,
+    "y": 693,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-17",
+    "file": "icons/season-17.webp",
+    "x": 366,
+    "y": 790,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-18",
+    "file": "icons/season-18.webp",
+    "x": 460,
+    "y": 795,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-19",
+    "file": "icons/season-19.webp",
+    "x": 540,
+    "y": 795,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-20",
+    "file": "icons/season-20.webp",
+    "x": 633,
+    "y": 790,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-21",
+    "file": "icons/season-21.webp",
+    "x": 722,
+    "y": 795,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-22",
+    "file": "icons/season-22.webp",
+    "x": 795,
+    "y": 792,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-23",
+    "file": "icons/season-23.webp",
+    "x": 890,
+    "y": 785,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-24",
+    "file": "icons/season-24.webp",
+    "x": 330,
+    "y": 892,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-25",
+    "file": "icons/season-25.webp",
+    "x": 410,
+    "y": 890,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-26",
+    "file": "icons/season-26.webp",
+    "x": 492,
+    "y": 892,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-27",
+    "file": "icons/season-27.webp",
+    "x": 570,
+    "y": 895,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-28",
+    "file": "icons/season-28.webp",
+    "x": 675,
+    "y": 888,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-29",
+    "file": "icons/season-29.webp",
+    "x": 760,
+    "y": 895,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-30",
+    "file": "icons/season-30.webp",
+    "x": 850,
+    "y": 890,
+    "w": 82,
+    "h": 82
+  },
+  {
+    "id": "season-31",
+    "file": "icons/season-31.webp",
+    "x": 938,
+    "y": 888,
+    "w": 82,
+    "h": 82
+  }
+]
