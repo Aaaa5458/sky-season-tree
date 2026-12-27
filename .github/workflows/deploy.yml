@@ -7,24 +7,20 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 env:
-  # 首次初始化使用的完整源码 + 二进制素材包（仅当仓库缺少 src/App.tsx 时下载一次，解压后由 Action 回写仓库，此后仓库自包含）
-  BOOTSTRAP_BUNDLE_URL: "https://aka.doubaocdn.com/s/diKSkt8g46"
+  # 完整图鉴源码 + 二进制素材包（含 seasons.ts 数据、OG 图、光翼图标）；仅当仓库缺少 src/gallery/seasons.ts 时下载一次
+  GALLERY_RELEASE_URL: "https://aka.doubaocdn.com/s/gTKF2YBzYp"
 
 jobs:
   build:
-    # 防止「发布产物回写 main」产生的 bot 提交再次触发本工作流（避免循环）
+    # 防止「发布产物回写 main」产生的 bot 提交再次触发，避免循环
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
-    outputs:
-      pages_switched: ${{ steps.pages_switch.outputs.switched }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -32,53 +28,41 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
-      # main 根目录现在存放生产构建产物（供 Pages legacy 源 main/(root) 直接服务）；
-      # Vite 源码入口以模板形式保存在 scripts/index.source.html，构建前先还原。
-      - name: Restore Vite source HTML entry
+      - name: Fetch gallery release sources (first run) and restore Vite entry
+        id: prepare
         run: |
           set -euo pipefail
-          test -f scripts/index.source.html
-          cp scripts/index.source.html index.html
-          grep -q '/src/main.tsx' index.html
-
-      - name: Bootstrap full sources if repository is not yet populated
-        id: bootstrap
-        run: |
-          set -euo pipefail
-          if [ ! -f src/App.tsx ] || [ ! -f package.json ]; then
-            echo "Full sources missing in repo: downloading bootstrap bundle..."
-            curl -fsSL --retry 5 --retry-delay 4 --retry-all-errors -o /tmp/bootstrap.zip "$BOOTSTRAP_BUNDLE_URL"
-            ls -la /tmp/bootstrap.zip
-            unzip -oq /tmp/bootstrap.zip -d .
-            echo "bootstrapped=true" >> "$GITHUB_OUTPUT"
+          if [ ! -f src/gallery/seasons.ts ]; then
+            echo "Gallery sources missing in repo: downloading release bundle..."
+            curl -fsSL --retry 5 --retry-delay 4 --retry-all-errors -o /tmp/gallery-release.zip "$GALLERY_RELEASE_URL"
+            unzip -oq /tmp/gallery-release.zip -d .
+            echo "fetched=true" >> "$GITHUB_OUTPUT"
           else
-            echo "Full sources already present in repo."
-            echo "bootstrapped=false" >> "$GITHUB_OUTPUT"
+            echo "Gallery sources already present in repo."
           fi
-          test -f package.json
-          test -f package-lock.json
-          test -f index.html
           test -f src/App.tsx
-          test -f public/sky/hero.webp
-          test -f public/sky/season-necklace.jpg
+          test -f src/gallery/seasons.ts
           test -f public/sky/icons/wing.webp
           test -f public/sky/icons/season-01.webp
           test -f public/sky/icons/season-31.webp
-          echo "icon files: $(ls public/sky/icons | wc -l)"
+          test -f public/sky/og-atlas.jpg
+          # 旧圣诞树版素材不再随图鉴发布（源码仓库内也一并清理）
+          rm -f public/sky/hero.webp public/sky/og-cover.jpg public/sky/season-necklace.jpg
+          cp scripts/index.source.html index.html
+          grep -q '/src/main.tsx' index.html
 
-      - name: Commit bootstrapped sources back to repository
-        if: steps.bootstrap.outputs.bootstrapped == 'true'
+      - name: Commit gallery sources back to repository
         continue-on-error: true
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          git add -A src public scripts/index.source.html
           if git diff --cached --quiet; then
             echo "Nothing new to commit."
             exit 0
           fi
-          git commit -m "chore: bootstrap full project sources and assets [skip ci]"
+          git commit -m "feat: publish gallery atlas sources [skip ci]"
           git pull --rebase origin main || true
           git push origin HEAD:main
 
@@ -98,39 +82,38 @@ jobs:
         run: |
           set -euo pipefail
           test -f dist/index.html
-          test -f dist/sky/hero.webp
+          test -f dist/sky/icons/wing.webp
+          test -f dist/sky/icons/season-01.webp
           test -f dist/sky/icons/season-31.webp
-          # 确认 index.html 引用的是编译后的相对路径产物，而不是开发版 /src/main.tsx
+          test -f dist/sky/og-atlas.jpg
           grep -q './assets/index-' dist/index.html
+          grep -q '光遇季节图鉴' dist/index.html
           if grep -q '/src/main.tsx' dist/index.html; then echo "dist/index.html still references dev entry" >&2; exit 1; fi
+          if grep -qE '圣诞|星河树|豆包|doubao' dist/index.html; then echo "dist/index.html contains forbidden legacy text" >&2; exit 1; fi
           ls -la dist dist/sky dist/assets | head -40
 
-      # 方案 0（兼容当前 Pages 设置）：仓库 Pages 的 Source 当前是 main / (root) 且 GITHUB_TOKEN 无法改设置，
-      # 因此把 dist/ 生产构建产物同步回 main 根目录（index.html + assets/ + sky/ 等，源码模板留在 scripts/index.source.html），
-      # 让 GitHub Pages legacy 构建直接服务编译产物，而不再是 /src/main.tsx 开发入口。
+      # 兼容当前 Pages 设置：Source 是 legacy main / (root)，所以把 dist/ 生产构建产物同步回 main 根目录
       - name: Publish production build to main root (Pages legacy main/root)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           cp dist/index.html index.html
           rm -rf assets icons sky
           cp -r dist/assets dist/icons dist/sky .
-          cp dist/favicon.png dist/manifest.webmanifest .
+          cp dist/favicon.png dist/favicon-32.png dist/manifest.webmanifest .
           touch .nojekyll
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A index.html assets icons sky favicon.png manifest.webmanifest .nojekyll
+          git add -A index.html assets icons sky favicon.png favicon-32.png manifest.webmanifest .nojekyll
           if git diff --cached --quiet; then
             echo "main root already up to date with dist/."
           else
-            git commit -m "chore: publish production build to main root"
+            git commit -m "chore: publish production gallery build to main root"
+            git pull --rebase origin main || true
             git push origin HEAD:main
             echo "main root updated with dist/ production build."
           fi
 
-      # 方案 A：把 dist/ 生产构建产物发布到 gh-pages 分支根目录。
-      # Settings → Pages 的 Source 选择「Deploy from a branch → gh-pages / (root)」即可直接上线。
+      # 同时把同一份 dist/ 发布到 gh-pages 分支根目录（如 Pages Source 切到 gh-pages / (root) 可直接服务）
       - name: Publish production build to gh-pages branch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -142,84 +125,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           touch .nojekyll
           git add -A
-          git commit -m "chore: deploy production build to gh-pages [skip ci]"
+          git commit -m "chore: deploy production gallery build to gh-pages [skip ci]"
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
           echo "gh-pages branch updated with dist/ production build."
-
-      # 方案 B：若仓库已经允许通过 API 切换 Pages 构建类型，则尝试切到 GitHub Actions，
-      # 随后由 deploy job 用 actions/deploy-pages 发布同一份 dist/。无权限时忽略，继续走方案 A。
-      - name: Try switching Pages build source automatically
-        id: pages_switch
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -u
-          api="https://api.github.com/repos/${GITHUB_REPOSITORY}/pages"
-          auth=(-H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
-          code_get=$(curl -s -o /tmp/get-pages.json -w '%{http_code}' "${auth[@]}" "$api" || echo "000")
-          echo "GET /pages -> HTTP ${code_get}"
-          head -c 600 /tmp/get-pages.json || true; echo
-          call_patch() {
-            curl -s -o "$2" -w '%{http_code}' -X PATCH \
-              "${auth[@]}" \
-              "$api" -d "$1" || echo "000"
-          }
-          code_bt=$(call_patch '{"build_type":"workflow"}' /tmp/patch-bt.json)
-          echo "PATCH build_type=workflow -> HTTP ${code_bt}"
-          head -c 600 /tmp/patch-bt.json || true; echo
-          switched=false
-          if [ "${code_bt}" = "204" ] || [ "${code_bt}" = "200" ]; then switched=true; fi
-          code_src=$(call_patch '{"source":{"branch":"gh-pages","path":"/"}}' /tmp/patch-src.json)
-          echo "PATCH source=gh-pages -> HTTP ${code_src}"
-          head -c 600 /tmp/patch-src.json || true; echo
-          src_switched=false
-          if [ "${code_src}" = "204" ] || [ "${code_src}" = "200" ]; then src_switched=true; fi
-          if [ "${switched}" = "true" ]; then
-            echo "switched=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "switched=false" >> "$GITHUB_OUTPUT"
-          fi
-          python3 - <<PY
-          import json, pathlib, datetime
-          def body(p):
-              try:
-                  return pathlib.Path(p).read_text(encoding='utf-8')[:1200]
-              except Exception:
-                  return ''
-          json.dump({
-            "checked_at": datetime.datetime.utcnow().isoformat() + "Z",
-            "get_http": "${code_get}",
-            "get_body": body('/tmp/get-pages.json'),
-            "build_type_http": "${code_bt}",
-            "build_type_body": body('/tmp/patch-bt.json'),
-            "source_http": "${code_src}",
-            "source_body": body('/tmp/patch-src.json'),
-            "build_type_switched": "${switched}" == "true",
-            "source_switched": "${src_switched}" == "true",
-          }, open('deploy-status.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
-          PY
-          git add -f deploy-status.json
-          git commit -m "chore: record pages switch status [skip ci]" || true
-          git push origin HEAD:main || true
-
-      - name: Configure GitHub Pages
-        if: steps.pages_switch.outputs.switched == 'true'
-        uses: actions/configure-pages@v5
-
-      - name: Upload GitHub Pages artifact
-        if: steps.pages_switch.outputs.switched == 'true'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./dist
-
-  deploy:
-    if: needs.build.outputs.pages_switched == 'true'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
