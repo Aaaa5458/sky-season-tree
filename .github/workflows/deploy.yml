@@ -120,24 +120,38 @@ jobs:
         run: |
           set -u
           api="https://api.github.com/repos/${GITHUB_REPOSITORY}/pages"
+          auth=(-H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+          # 先读取当前 Pages 配置
+          code_get=$(curl -s -o /tmp/get-pages.json -w '%{http_code}' "${auth[@]}" "$api" || echo "000")
+          echo "GET /pages -> HTTP ${code_get}"
+          head -c 600 /tmp/get-pages.json || true; echo
           call_patch() {
             curl -s -o "$2" -w '%{http_code}' -X PATCH \
-              -H "Authorization: Bearer ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "${auth[@]}" \
+              "$api" -d "$1" || echo "000"
+          }
+          call_put() {
+            curl -s -o "$2" -w '%{http_code}' -X PUT \
+              "${auth[@]}" \
               "$api" -d "$1" || echo "000"
           }
           # 尝试 1：把 Pages 构建类型切到 GitHub Actions（随后由 deploy job 发布 dist/）
           code_bt=$(call_patch '{"build_type":"workflow"}' /tmp/patch-bt.json)
           echo "PATCH build_type=workflow -> HTTP ${code_bt}"
-          head -c 400 /tmp/patch-bt.json || true; echo
+          head -c 600 /tmp/patch-bt.json || true; echo
           switched=false
           if [ "${code_bt}" = "204" ] || [ "${code_bt}" = "200" ]; then switched=true; fi
+          if [ "${switched}" = "false" ]; then
+            code_put=$(call_put '{"build_type":"workflow"}' /tmp/put-bt.json)
+            echo "PUT build_type=workflow -> HTTP ${code_put}"
+            head -c 600 /tmp/put-bt.json || true; echo
+            if [ "${code_put}" = "204" ] || [ "${code_put}" = "200" ] || [ "${code_put}" = "201" ]; then switched=true; fi
+          fi
 
           # 尝试 2：把 Pages 源切到 gh-pages / (root) 分支发布
           code_src=$(call_patch '{"source":{"branch":"gh-pages","path":"/"}}' /tmp/patch-src.json)
           echo "PATCH source=gh-pages -> HTTP ${code_src}"
-          head -c 400 /tmp/patch-src.json || true; echo
+          head -c 600 /tmp/patch-src.json || true; echo
           src_switched=false
           if [ "${code_src}" = "204" ] || [ "${code_src}" = "200" ]; then src_switched=true; fi
 
@@ -149,16 +163,21 @@ jobs:
 
           # 把探测结果写入仓库根 deploy-status.json（[skip ci] 不触发新运行），供外部读取诊断
           python3 - <<PY
-          import json, pathlib
+          import json, pathlib, datetime
           def body(p):
               try:
-                  return pathlib.Path(p).read_text(encoding='utf-8')[:800]
+                  return pathlib.Path(p).read_text(encoding='utf-8')[:1200]
               except Exception:
                   return ''
           json.dump({
+            "checked_at": datetime.datetime.utcnow().isoformat() + "Z",
+            "get_http": "${code_get}",
+            "get_body": body('/tmp/get-pages.json'),
             "build_type_http": "${code_bt}",
-            "source_http": "${code_src}",
             "build_type_body": body('/tmp/patch-bt.json'),
+            "build_type_put_http": "${code_put:-skip}",
+            "build_type_put_body": body('/tmp/put-bt.json'),
+            "source_http": "${code_src}",
             "source_body": body('/tmp/patch-src.json'),
             "build_type_switched": "${switched}" == "true",
             "source_switched": "${src_switched}" == "true",
@@ -166,11 +185,9 @@ jobs:
           PY
           git config user.name "github-actions[bot]" || true
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com" || true
-          if ! git diff --quiet deploy-status.json 2>/dev/null || [ ! -f deploy-status.json ]; then
-            git add deploy-status.json
-            git commit -m "chore: record pages switch status [skip ci]" || true
-            git push origin HEAD:main || true
-          fi
+          git add -f deploy-status.json
+          git commit -m "chore: record pages switch status [skip ci]" || true
+          git push origin HEAD:main || true
 
       - name: Configure GitHub Pages
         if: steps.pages_switch.outputs.switched == 'true'
