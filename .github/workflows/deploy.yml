@@ -15,8 +15,8 @@ concurrency:
 env:
   # 完整图鉴源码 + 二进制素材包（含 seasons.ts 数据、OG 图、光翼图标）；仅当仓库缺少 src/gallery/seasons.ts 时下载一次
   GALLERY_RELEASE_URL: "https://aka.doubaocdn.com/s/gTKF2YBzYp"
-  # 国服专版图鉴源码更新包 v2（补起止时间与毕业礼；CI 首次运行覆盖后写 .gallery-cn-v2 标记）
-  CN_GALLERY_URL: "https://aka.doubaocdn.com/s/XBiuWF7kwp"
+  # 国服专版图鉴源码更新包 v3（补 31 季 73 件毕业礼图文与放大层；CI 首次运行覆盖后写 .gallery-cn-v3 标记）
+  CN_GALLERY_URL: "https://aka.doubaocdn.com/s/u3lIiUmpym"
 
 jobs:
   build:
@@ -41,11 +41,11 @@ jobs:
           else
             echo "Gallery sources already present in repo."
           fi
-          if [ ! -f .gallery-cn-v2 ]; then
+          if [ ! -f .gallery-cn-v3 ]; then
             echo "Applying CN-only gallery source update..."
             curl -fsSL --retry 5 --retry-delay 4 --retry-all-errors -o /tmp/gallery-cn.zip "$CN_GALLERY_URL"
             unzip -oq /tmp/gallery-cn.zip -d .
-            touch .gallery-cn-v2
+            touch .gallery-cn-v3
           fi
           test -f src/App.tsx
           test -f src/gallery/seasons.ts
@@ -53,6 +53,8 @@ jobs:
           test -f public/sky/icons/season-01.webp
           test -f public/sky/icons/season-31.webp
           test -f public/sky/og-atlas.jpg
+          test -f public/sky/gifts/s01-g1.webp
+          test -f public/sky/gifts/s31-g3.webp
           # 旧圣诞树版素材不再随图鉴发布（源码仓库内也一并清理）
           rm -f public/sky/hero.webp public/sky/og-cover.jpg public/sky/season-necklace.jpg
           cp scripts/index.source.html index.html
@@ -65,7 +67,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A src public scripts/index.source.html .gallery-cn-v2
+          git add -A src public scripts/index.source.html .gallery-cn-v3
           if git diff --cached --quiet; then
             echo "Nothing new to commit."
             exit 0
@@ -94,7 +96,11 @@ jobs:
           test -f dist/sky/icons/season-01.webp
           test -f dist/sky/icons/season-31.webp
           test -f dist/sky/og-atlas.jpg
+          test -f dist/sky/gifts/s01-g1.webp
+          test -f dist/sky/gifts/s31-g3.webp
+          test "$(ls dist/sky/gifts/*.webp | wc -l)" -eq 73
           grep -q './assets/index-' dist/index.html
+          grep -q '毕业礼图文' dist/index.html
           grep -q '光遇季节图鉴' dist/index.html
           grep -q '国服 31 个季节徽章与档案' dist/index.html
           if grep -q '/src/main.tsx' dist/index.html; then echo "dist/index.html still references dev entry" >&2; exit 1; fi
