@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { SEASONS, type Season } from './gallery/seasons';
+import { SEASONS, type GraduationGift, type Season } from './gallery/seasons';
 import './App.css';
 
 function formatDate(iso: string | null): string {
@@ -23,6 +23,92 @@ function GiftIcon() {
       <rect x="4" y="10" width="16" height="10" rx="2" />
       <path d="M12 10v10M4 10h16M12 10c-2-3.2-5-3.2-5-1.2s3 1.2 5 1.2c2 0 5 .8 5-1.2s-3-2-5 1.2" />
     </svg>
+  );
+}
+
+function giftAlt(season: Season, gift: GraduationGift): string {
+  return `${season.nameZh}毕业礼：${gift.name}`;
+}
+
+function GiftMedia({ season, gift, className = '' }: { season: Season; gift: GraduationGift; className?: string }) {
+  if (!gift.image) {
+    return (
+      <span className={`gift-media gift-media--missing ${className}`.trim()} role="img" aria-label={`${gift.name}图片暂缺`}>
+        <span>暂缺</span>
+      </span>
+    );
+  }
+  return (
+    <img
+      className={`gift-media ${className}`.trim()}
+      src={`./${gift.image}`}
+      alt={giftAlt(season, gift)}
+      width={512}
+      height={512}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+    />
+  );
+}
+
+function GiftLightbox({
+  season,
+  gift,
+  onClose,
+}: {
+  season: Season;
+  gift: GraduationGift;
+  onClose: () => void;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+  }, [gift.key]);
+
+  return (
+    <div className="lightbox-backdrop" role="presentation" onMouseDown={onClose}>
+      <article
+        className="lightbox"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gift-lightbox-title"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <button ref={closeRef} type="button" className="lightbox-close" onClick={onClose} aria-label="关闭放大图">
+          <span aria-hidden="true">×</span>
+        </button>
+        <div className="lightbox-media">
+          <span className="lightbox-glow" aria-hidden="true" />
+          {gift.image ? (
+            <img
+              className="lightbox-img"
+              src={`./${gift.image}`}
+              alt={`${giftAlt(season, gift)} 放大图`}
+              width={512}
+              height={512}
+              decoding="async"
+              draggable={false}
+            />
+          ) : (
+            <div className="lightbox-missing">
+              <span className="lightbox-missing-mark" aria-hidden="true">?</span>
+              <strong>图片暂缺</strong>
+              <p>暂未找到能确认对应本件毕业礼的清晰素材，不用徽章或其他装扮代替。</p>
+            </div>
+          )}
+        </div>
+        <div className="lightbox-info">
+          <span className="lightbox-season">第 {String(season.id).padStart(2, '0')} 季 · {season.nameZh}</span>
+          <h3 id="gift-lightbox-title">{gift.name}</h3>
+          {gift.alias ? <p className="lightbox-alias">又名：{gift.alias}</p> : null}
+          <p className="lightbox-cat">{gift.category}</p>
+          {gift.note ? <p className="lightbox-note">{gift.note}</p> : null}
+          <button type="button" className="lightbox-btn" onClick={onClose}>关闭</button>
+        </div>
+      </article>
+    </div>
   );
 }
 
@@ -50,11 +136,13 @@ function SeasonDetail({
   index,
   onClose,
   onStep,
+  onGiftZoom,
 }: {
   season: Season;
   index: number;
   onClose: () => void;
   onStep: (delta: number) => void;
+  onGiftZoom: (gift: GraduationGift) => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -132,15 +220,34 @@ function SeasonDetail({
             <h3>
               <GiftIcon />
               毕业礼
+              <span className="h3-count">{season.gifts.length} 件</span>
             </h3>
-            <div className="gift-tags">
+            <div className="gift-grid">
               {season.gifts.map((gift) => (
-                <span className="gift-tag" key={gift}>
-                  {gift}
-                </span>
+                <button
+                  key={gift.key}
+                  type="button"
+                  className={gift.image ? 'gift-card' : 'gift-card gift-card--missing'}
+                  data-gift-key={gift.key}
+                  onClick={() => onGiftZoom(gift)}
+                  aria-label={`放大查看 ${season.nameZh} ${gift.name}${gift.image ? '' : '，图片暂缺'}`}
+                >
+                  <span className="gift-card-media">
+                    <GiftMedia season={season} gift={gift} />
+                    {gift.image ? <span className="gift-zoom-hint" aria-hidden="true">点击放大</span> : null}
+                  </span>
+                  <span className="gift-card-info">
+                    <span className="gift-name">{gift.name}</span>
+                    {gift.alias ? <span className="gift-alias">又名 {gift.alias}</span> : null}
+                    <span className="gift-cat">
+                      {gift.category}
+                      {gift.image ? '' : ' · 图片暂缺'}
+                    </span>
+                  </span>
+                </button>
               ))}
             </div>
-            <p className="gift-note">毕业礼可在季节向导处用季节爱心兑换；名称按国服向导兑换表核对。</p>
+            <p className="gift-note">毕业礼可在季节向导处用季节爱心兑换；图为对应装扮/道具图标或实拍，点击可放大查看。名称按国服向导兑换表与公开资料核对，无法确认素材的条目标注「暂缺」。</p>
           </section>
 
           <section className="detail-block">
@@ -197,6 +304,7 @@ function SeasonDetail({
 
 export default function App() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [lightbox, setLightbox] = useState<{ season: Season; gift: GraduationGift } | null>(null);
   const lastFocusRef = useRef<number | null>(null);
 
   const open = useCallback((index: number) => {
@@ -209,9 +317,17 @@ export default function App() {
     const target = lastFocusRef.current;
     if (target != null) {
       window.setTimeout(() => {
-        document.querySelector<HTMLButtonElement>(`[data-season="${target}"]`)?.focus({ preventScroll: true });
+        document.querySelector<HTMLButtonElement>(`[data-season="${target}"] .card-hit`)?.focus({ preventScroll: true });
       }, 0);
     }
+  }, []);
+
+  const closeLightbox = useCallback(() => {
+    setLightbox(null);
+  }, []);
+
+  const openGift = useCallback((season: Season, gift: GraduationGift) => {
+    setLightbox({ season, gift });
   }, []);
 
   const step = useCallback((delta: number) => {
@@ -219,11 +335,16 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (activeIndex == null) return;
+    if (activeIndex == null && !lightbox) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
+      if (e.key === 'Escape') {
+        if (lightbox) closeLightbox();
+        else close();
+        return;
+      }
+      if (lightbox || activeIndex == null) return;
       if (e.key === 'ArrowLeft') step(-1);
       if (e.key === 'ArrowRight') step(1);
     };
@@ -232,7 +353,7 @@ export default function App() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
-  }, [activeIndex, close, step]);
+  }, [activeIndex, lightbox, close, closeLightbox, step]);
 
   const activeSeason = activeIndex == null ? null : SEASONS[activeIndex];
   const yearRange = useMemo(() => {
@@ -284,14 +405,13 @@ export default function App() {
 
         <section className="season-grid" aria-label="光遇国服季节列表">
           {SEASONS.map((season, index) => (
-            <button
-              key={season.id}
-              type="button"
-              className="season-card"
-              data-season={index}
-              aria-label={`第 ${season.id} 季 ${season.nameZh} ${season.year} 国服，时间 ${formatDate(season.start)} 至 ${formatDate(season.end)}，毕业礼 ${season.gifts.join('、')}，点击查看详情`}
-              onClick={() => open(index)}
-            >
+            <article key={season.id} className="season-card" data-season={index}>
+              <button
+                type="button"
+                className="card-hit"
+                aria-label={`第 ${season.id} 季 ${season.nameZh} ${season.year} 国服，时间 ${formatDate(season.start)} 至 ${formatDate(season.end)}，毕业礼 ${season.gifts.map((gift) => gift.name).join('、')}，点击查看详情`}
+                onClick={() => open(index)}
+              />
               <span className="card-shine" aria-hidden="true" />
               <span className="card-no">{String(season.id).padStart(2, '0')}</span>
               <SeasonBadge season={season} />
@@ -308,14 +428,40 @@ export default function App() {
                 {season.ongoing ? (
                   <span className="card-live">{season.end ? '进行中 · 结束日为官方预计' : '进行中 · 待官方公布'}</span>
                 ) : null}
-                <span className="card-gifts" aria-label={`毕业礼：${season.gifts.join('、')}`}>
+                <span className="card-gifts" aria-label={`毕业礼：${season.gifts.map((gift) => gift.name).join('、')}`}>
                   {season.gifts.map((gift) => (
-                    <span className="card-gift" key={gift}>{gift}</span>
+                    <button
+                      type="button"
+                      className={gift.image ? 'card-gift' : 'card-gift card-gift--missing'}
+                      key={gift.key}
+                      data-gift-key={gift.key}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openGift(season, gift);
+                      }}
+                      aria-label={`放大查看 ${season.nameZh} ${gift.name}${gift.image ? '' : '，图片暂缺'}`}
+                    >
+                      {gift.image ? (
+                        <img
+                          className="card-gift-img"
+                          src={`./${gift.image}`}
+                          alt=""
+                          width={64}
+                          height={64}
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
+                        />
+                      ) : (
+                        <span className="card-gift-img card-gift-img--missing" aria-hidden="true">缺</span>
+                      )}
+                      <span className="card-gift-name">{gift.name}</span>
+                    </button>
                   ))}
                 </span>
               </span>
               <span className="card-cue" aria-hidden="true">查看详情 →</span>
-            </button>
+            </article>
           ))}
         </section>
 
@@ -329,7 +475,17 @@ export default function App() {
       </main>
 
       {activeSeason && activeIndex != null ? (
-        <SeasonDetail season={activeSeason} index={activeIndex} onClose={close} onStep={step} />
+        <SeasonDetail
+          season={activeSeason}
+          index={activeIndex}
+          onClose={close}
+          onStep={step}
+          onGiftZoom={(gift) => openGift(activeSeason, gift)}
+        />
+      ) : null}
+
+      {lightbox ? (
+        <GiftLightbox season={lightbox.season} gift={lightbox.gift} onClose={closeLightbox} />
       ) : null}
     </div>
   );

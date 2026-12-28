@@ -1,3 +1,20 @@
+export interface GraduationGift {
+  /** 季号-序号的稳定键，如 s01-g1 */
+  key: string;
+  /** 核对后的中文名称 */
+  name: string;
+  /** 通行别名（可选） */
+  alias?: string;
+  /** 毕业礼类别（国服向导兑换表口径） */
+  category: string;
+  /** public 下相对图片路径；null 表示暂缺清晰素材 */
+  image: string | null;
+  /** 图片来源类型：icon / showcase / photo / bwiki-rgb */
+  imageKind?: string;
+  /** 素材核对备注（可选） */
+  note?: string;
+}
+
 export interface Season {
   /** 国服真实上线顺序（1 = 感恩季） */
   id: number;
@@ -14,8 +31,8 @@ export interface Season {
   endExpected?: boolean;
   /** 当前仍在进行中 */
   ongoing?: boolean;
-  /** 毕业礼清单（国服向导兑换表 / 官方通用名称） */
-  gifts: string[];
+  /** 毕业礼图文清单（国服向导兑换表 / 官方通用名称 + 对应图） */
+  gifts: GraduationGift[];
   location: string;
   theme: string;
   highlights: string[];
@@ -34,7 +51,14 @@ export const SEASONS: Season[] = [
     "start": "2019-06-21",
     "end": "2019-08-19",
     "gifts": [
-      "毕业面具"
+      {
+        "key": "s01-g1",
+        "name": "鹿头面具",
+        "category": "毕业面具",
+        "image": "sky/gifts/s01-g1.webp",
+        "alias": "鹿头",
+        "imageKind": "icon"
+      }
     ],
     "location": "天空王国 · 六大领域",
     "theme": "国服正式上线后的首个季节。六位来自远方的先灵带着礼物散落天空王国，邀请旅人重温他们的记忆，以感恩之心分享旅途中的温暖。",
@@ -63,7 +87,14 @@ export const SEASONS: Season[] = [
     "start": "2019-10-10",
     "end": "2019-12-04",
     "gifts": [
-      "毕业手持"
+      {
+        "key": "s02-g1",
+        "name": "大伞",
+        "category": "毕业手持",
+        "image": "sky/gifts/s02-g1.webp",
+        "alias": "花伞、追光伞",
+        "imageKind": "icon"
+      }
     ],
     "location": "雨林及各大领域",
     "theme": "以雨林为灵感的寻光者季节。六位寻光者带来伙伴动作、站姿与叫声互动，邀请玩家一同追逐散落世间的光。",
@@ -92,7 +123,13 @@ export const SEASONS: Season[] = [
     "start": "2019-12-19",
     "end": "2020-02-07",
     "gifts": [
-      "毕业大型家具"
+      {
+        "key": "s03-g1",
+        "name": "篝火",
+        "category": "毕业大型家具",
+        "image": "sky/gifts/s03-g1.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "天空王国 · 各大领域",
     "theme": "一家人的六位先灵失散在天空王国各地，旅人结伴帮他们重聚，回到归属向导身边，讲述关于家、亲情与团聚的温暖故事。",
@@ -122,8 +159,21 @@ export const SEASONS: Season[] = [
     "start": "2020-03-12",
     "end": "2020-05-21",
     "gifts": [
-      "毕业面具",
-      "毕业发型"
+      {
+        "key": "s04-g1",
+        "name": "黑脸面具",
+        "category": "毕业面具",
+        "image": "sky/gifts/s04-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s04-g2",
+        "name": "白鸟发型",
+        "category": "毕业发型",
+        "image": "sky/gifts/s04-g2.webp",
+        "alias": "白鸟",
+        "imageKind": "showcase"
+      }
     ],
     "location": "遇境 · 冰场与剧团舞台",
     "theme": "以音乐、舞蹈与剧团为主题，翻新自早期测试季的「凛冬」先灵并加入新的收集品，在冰雪与旋律中开启一场舞台巡演。",
@@ -153,8 +203,22 @@ export const SEASONS: Season[] = [
     "start": "2020-05-28",
     "end": "2020-08-05",
     "gifts": [
-      "毕业耳饰",
-      "毕业发型"
+      {
+        "key": "s05-g1",
+        "name": "毕业耳坠",
+        "category": "毕业耳饰",
+        "image": "sky/gifts/s05-g1.webp",
+        "alias": "单边耳坠",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s05-g2",
+        "name": "咖喱王子发型",
+        "category": "毕业发型",
+        "image": "sky/gifts/s05-g2.webp",
+        "alias": "富商发型、王子头",
+        "imageKind": "icon"
+      }
     ],
     "location": "失落方舟（暮土）",
     "theme": "一队神秘先灵的船只坠落在暮土荒漠，玩家乘船前往「失落方舟 / 遗忘方舟」，逐步解开他们的故事与魔法谜题。",
@@ -184,8 +248,22 @@ export const SEASONS: Season[] = [
     "start": "2020-09-03",
     "end": "2020-11-12",
     "gifts": [
-      "毕业手持",
-      "毕业斗篷"
+      {
+        "key": "s06-g1",
+        "name": "手碟",
+        "category": "毕业手持",
+        "image": "sky/gifts/s06-g1.webp",
+        "alias": "Handpan",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s06-g2",
+        "name": "遥鲲斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s06-g2.webp",
+        "alias": "鲲斗篷",
+        "imageKind": "icon"
+      }
     ],
     "location": "圣域群岛 / 圣岛（云野）",
     "theme": "充满避暑度假气息的季节。六位先灵在云野新增的圣域群岛静修观光，在瀑布、沙滩与浮岛之间享受一段松弛的夏日时光。",
@@ -215,8 +293,21 @@ export const SEASONS: Season[] = [
     "start": "2020-11-26",
     "end": "2021-02-03",
     "gifts": [
-      "毕业手持",
-      "毕业面具"
+      {
+        "key": "s07-g1",
+        "name": "腰鼓",
+        "category": "毕业手持",
+        "image": "sky/gifts/s07-g1.webp",
+        "alias": "非洲鼓、大鼓",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s07-g2",
+        "name": "阿努比斯面具",
+        "category": "毕业面具",
+        "image": "sky/gifts/s07-g2.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "预言山谷（晨岛）",
     "theme": "补完天空王国起源传说的季节。晨岛「预言山谷」中，四位先知分别以水、土、风、火试炼考验旅人，揭示王国的古老预言。",
@@ -244,8 +335,22 @@ export const SEASONS: Season[] = [
     "start": "2021-02-06",
     "end": "2021-04-16",
     "gifts": [
-      "毕业面具",
-      "毕业斗篷"
+      {
+        "key": "s08-g1",
+        "name": "凤凰面具",
+        "category": "毕业面具",
+        "image": "sky/gifts/s08-g1.webp",
+        "alias": "孔雀面具",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s08-g2",
+        "name": "凤凰斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s08-g2.webp",
+        "alias": "孔雀斗篷",
+        "imageKind": "icon"
+      }
     ],
     "location": "圆梦村与隐士山谷（霞谷）",
     "theme": "一位年轻滑冰者梦想在霞谷竞技场演出。玩家沿着训练与成长的故事线陪伴她一路前行，直到梦想在烟花中成真。",
@@ -273,10 +378,38 @@ export const SEASONS: Season[] = [
     "start": "2021-04-28",
     "end": "2021-07-13",
     "gifts": [
-      "毕业面具",
-      "毕业发型",
-      "毕业手持",
-      "毕业斗篷"
+      {
+        "key": "s09-g1",
+        "name": "花脸面具",
+        "category": "毕业面具",
+        "image": "sky/gifts/s09-g1.webp",
+        "alias": "集结面具",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s09-g2",
+        "name": "锅盖头",
+        "category": "毕业发型",
+        "image": "sky/gifts/s09-g2.webp",
+        "alias": "锅型帽子",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s09-g3",
+        "name": "号角",
+        "category": "毕业手持",
+        "image": "sky/gifts/s09-g3.webp",
+        "alias": "喇叭",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s09-g4",
+        "name": "毛毯斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s09-g4.webp",
+        "alias": "单边披风",
+        "imageKind": "icon"
+      }
     ],
     "location": "大树屋（雨林）",
     "theme": "雨林中的童子军先灵邀请旅人合力搭建并装饰一间树屋，让朋友们重新聚在一起，围绕「协作、重建与相聚」展开故事。",
@@ -306,9 +439,29 @@ export const SEASONS: Season[] = [
     "start": "2021-07-20",
     "end": "2021-10-13",
     "gifts": [
-      "毕业发型",
-      "毕业裤子",
-      "毕业小型家具"
+      {
+        "key": "s10-g1",
+        "name": "小王子发型",
+        "category": "毕业发型",
+        "image": "sky/gifts/s10-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s10-g2",
+        "name": "小王子裤子",
+        "category": "毕业裤子",
+        "image": "sky/gifts/s10-g2.webp",
+        "alias": "佩剑礼服裤",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s10-g3",
+        "name": "玫瑰音乐盒",
+        "category": "毕业小型家具",
+        "image": "sky/gifts/s10-g3.webp",
+        "alias": "玫瑰摆件",
+        "imageKind": "icon"
+      }
     ],
     "location": "星光沙漠（知识库 / 禁阁）",
     "theme": "与安托万·德·圣-埃克苏佩里《小王子》联动。小王子作为 NPC 与玩家结伴，玫瑰担任季节向导，在星光沙漠重走小说中六个角色的故事。",
@@ -338,8 +491,22 @@ export const SEASONS: Season[] = [
     "start": "2021-10-14",
     "end": "2022-01-05",
     "gifts": [
-      "毕业裤子",
-      "毕业发饰"
+      {
+        "key": "s11-g1",
+        "name": "风行季毕业裤子",
+        "category": "毕业裤子",
+        "image": "sky/gifts/s11-g1.webp",
+        "alias": "黄色裤子",
+        "imageKind": "showcase"
+      },
+      {
+        "key": "s11-g2",
+        "name": "羽毛头饰",
+        "category": "毕业发饰",
+        "image": "sky/gifts/s11-g2.webp",
+        "alias": "大羽毛、羽翼头饰",
+        "imageKind": "showcase"
+      }
     ],
     "location": "风之大道（雨林云海）",
     "theme": "雨林云海中的飞鸟先灵小队，乘着气流在浮岛之间开辟航线，探索与光之生物共生的生活，把各个远方重新连接起来。",
@@ -367,9 +534,29 @@ export const SEASONS: Season[] = [
     "start": "2022-01-20",
     "end": "2022-04-13",
     "gifts": [
-      "毕业耳饰",
-      "毕业斗篷",
-      "毕业面具"
+      {
+        "key": "s12-g1",
+        "name": "单边耳坠",
+        "category": "毕业耳饰",
+        "image": "sky/gifts/s12-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s12-g2",
+        "name": "潜海季毕业斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s12-g2.webp",
+        "alias": "维京斗篷",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s12-g3",
+        "name": "潜水面具",
+        "category": "毕业面具",
+        "image": "sky/gifts/s12-g3.webp",
+        "alias": "水面具",
+        "imageKind": "icon"
+      }
     ],
     "location": "宝藏礁（暮土）",
     "theme": "暮土「宝藏礁」上一支拾荒者小队，探寻海域深处的秘密与宝藏。潜入海底，在幽暗海流中寻找被遗忘的故事。",
@@ -397,9 +584,29 @@ export const SEASONS: Season[] = [
     "start": "2022-04-28",
     "end": "2022-07-20",
     "gifts": [
-      "毕业面具",
-      "毕业发型",
-      "毕业斗篷"
+      {
+        "key": "s13-g1",
+        "name": "企鹅面具",
+        "category": "毕业面具",
+        "image": "sky/gifts/s13-g1.webp",
+        "alias": "白毛面具",
+        "imageKind": "showcase"
+      },
+      {
+        "key": "s13-g2",
+        "name": "白枭",
+        "category": "毕业发型",
+        "image": "sky/gifts/s13-g2.webp",
+        "imageKind": "showcase"
+      },
+      {
+        "key": "s13-g3",
+        "name": "燕尾服斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s13-g3.webp",
+        "alias": "燕尾服",
+        "imageKind": "showcase"
+      }
     ],
     "location": "乡村剧场（霞谷圆梦村）",
     "theme": "一群年轻舞台先灵共享对戏剧与音乐的热情，在剧团中从独自练习走向彼此合作，在乡村剧场完成属于他们的演出。",
@@ -427,8 +634,23 @@ export const SEASONS: Season[] = [
     "start": "2022-08-05",
     "end": "2022-10-30",
     "gifts": [
-      "毕业斗篷1",
-      "毕业斗篷2"
+      {
+        "key": "s14-g1",
+        "name": "光鳐斗篷",
+        "category": "毕业斗篷1",
+        "image": "sky/gifts/s14-g1.webp",
+        "alias": "遥鲲斗篷、鲲鹏斗篷",
+        "imageKind": "photo",
+        "note": "BWiki 该季毕业礼展示图缺文件；采用 4399 攻略实拍并裁切，未用徽章或相近斗篷代替。"
+      },
+      {
+        "key": "s14-g2",
+        "name": "冥龙斗篷",
+        "category": "毕业斗篷2",
+        "image": "sky/gifts/s14-g2.webp",
+        "imageKind": "photo",
+        "note": "BWiki 该季毕业礼展示图缺文件；采用攻略正面/背面实拍并裁切去水印，菱星纹与冥龙斗篷对应。"
+      }
     ],
     "location": "天空王国 · 除晨岛外各领域",
     "theme": "伊甸之眼崩裂的碎片携黑暗降临王国，旅人在各领域的碎片事件中清理黑暗、找回被冻结的远古记忆，直面光与暗的循环。",
@@ -456,9 +678,29 @@ export const SEASONS: Season[] = [
     "start": "2022-11-03",
     "end": "2023-01-15",
     "gifts": [
-      "毕业发型",
-      "毕业裤子",
-      "毕业斗篷"
+      {
+        "key": "s15-g1",
+        "name": "欧若拉发型",
+        "category": "毕业发型",
+        "image": "sky/gifts/s15-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s15-g2",
+        "name": "欧若拉毕业裤子",
+        "category": "毕业裤子",
+        "image": "sky/gifts/s15-g2.webp",
+        "alias": "绿色裤子",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s15-g3",
+        "name": "蝶翼斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s15-g3.webp",
+        "alias": "蓝色仿翼斗篷、蝴蝶蓝斗篷",
+        "imageKind": "icon"
+      }
     ],
     "location": "霞谷竞技场",
     "theme": "与挪威歌手 AURORA 联动，以音乐讲述先祖在挣扎与失去中怀抱希望的记忆；夜晚的霞谷竞技场化作歌声与极光交汇的舞台。",
@@ -486,8 +728,21 @@ export const SEASONS: Season[] = [
     "start": "2023-01-19",
     "end": "2023-04-19",
     "gifts": [
-      "毕业颈饰",
-      "毕业大型家具"
+      {
+        "key": "s16-g1",
+        "name": "围巾",
+        "category": "毕业颈饰",
+        "image": "sky/gifts/s16-g1.webp",
+        "alias": "围脖",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s16-g2",
+        "name": "鲲灯",
+        "category": "毕业大型家具",
+        "image": "sky/gifts/s16-g2.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "庇护所（禁阁）",
     "theme": "在禁阁新增的「庇护所」中，陪伴经历过动荡与失去的季节先灵，用共享空间为他们搭建慰藉的居所，重拾记忆碎片。",
@@ -515,8 +770,20 @@ export const SEASONS: Season[] = [
     "start": "2023-04-27",
     "end": "2023-07-19",
     "gifts": [
-      "毕业面具",
-      "毕业斗篷"
+      {
+        "key": "s17-g1",
+        "name": "熊面具",
+        "category": "毕业面具",
+        "image": "sky/gifts/s17-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s17-g2",
+        "name": "毛领斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s17-g2.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "夜行石（晨岛）",
     "theme": "黄昏入夜后，在晨岛「夜行石」与四位年轻先灵结伴，完成一段段成长仪式，学习如何走向彼此、不落下任何一人。",
@@ -544,9 +811,27 @@ export const SEASONS: Season[] = [
     "start": "2023-07-27",
     "end": "2023-10-11",
     "gifts": [
-      "毕业面饰",
-      "毕业手持",
-      "毕业发饰"
+      {
+        "key": "s18-g1",
+        "name": "黑框眼镜",
+        "category": "毕业面饰",
+        "image": "sky/gifts/s18-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s18-g2",
+        "name": "白相机",
+        "category": "毕业手持",
+        "image": "sky/gifts/s18-g2.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s18-g3",
+        "name": "牛仔帽",
+        "category": "毕业发饰",
+        "image": "sky/gifts/s18-g3.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "云峰（云野）",
     "theme": "追随先灵足迹，以相机探索并记录云野「云峰」的辽阔山景、光之生物与山间朝圣旅程，把转瞬即逝的光阴留在镜头里。",
@@ -574,8 +859,20 @@ export const SEASONS: Season[] = [
     "start": "2023-10-19",
     "end": "2024-01-10",
     "gifts": [
-      "毕业发型",
-      "毕业斗篷"
+      {
+        "key": "s19-g1",
+        "name": "挑染发型",
+        "category": "毕业发型",
+        "image": "sky/gifts/s19-g1.webp",
+        "imageKind": "left"
+      },
+      {
+        "key": "s19-g2",
+        "name": "归巢季毕业斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s19-g2.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "云巢（花鸟乡）",
     "theme": "重建承载 Sky 历史的废弃村落「云巢 / 花鸟乡」，让它重新成为先灵与光之子共聚的城镇中心，在熟悉的老地方找回归属。",
@@ -599,9 +896,27 @@ export const SEASONS: Season[] = [
     "start": "2024-01-15",
     "end": "2024-04-07",
     "gifts": [
-      "毕业发型",
-      "毕业裤子",
-      "毕业斗篷"
+      {
+        "key": "s20-g1",
+        "name": "九色鹿季毕业发型",
+        "category": "毕业发型",
+        "image": "sky/gifts/s20-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s20-g2",
+        "name": "九色鹿季毕业裤子",
+        "category": "毕业裤子",
+        "image": "sky/gifts/s20-g2.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s20-g3",
+        "name": "九色鹿季毕业斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s20-g3.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "月牙绿洲",
     "theme": "改编自敦煌《鹿王本生》壁画与上海美术电影制片厂动画《九色鹿》，在月牙绿洲重现九色鹿救人、被背叛与追捕的传说。",
@@ -629,8 +944,20 @@ export const SEASONS: Season[] = [
     "start": "2024-04-25",
     "end": "2024-07-17",
     "gifts": [
-      "毕业裤子",
-      "毕业小型家具"
+      {
+        "key": "s21-g1",
+        "name": "筑巢季毕业裤子",
+        "category": "毕业裤子",
+        "image": "sky/gifts/s21-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s21-g2",
+        "name": "筑巢季毕业小型家具",
+        "category": "毕业小型家具",
+        "image": "sky/gifts/s21-g2.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "筑巢工坊 · 云巢",
     "theme": "在云巢布置「筑巢工坊」，并打造属于自己的小屋（Nest），用家具与摆件装点个人共享空间，邀请想要相伴的人来家里做客。",
@@ -654,9 +981,27 @@ export const SEASONS: Season[] = [
     "start": "2024-07-23",
     "end": "2024-10-07",
     "gifts": [
-      "毕业小型家具",
-      "毕业斗篷",
-      "毕业大型家具"
+      {
+        "key": "s22-g1",
+        "name": "二重奏季毕业小型家具",
+        "category": "毕业小型家具",
+        "image": "sky/gifts/s22-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s22-g2",
+        "name": "二重奏季毕业斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s22-g2.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s22-g3",
+        "name": "二重奏季毕业大型家具",
+        "category": "毕业大型家具",
+        "image": "sky/gifts/s22-g3.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "音乐厅（云巢）",
     "theme": "两位因音乐结缘的先灵——大提琴手与钢琴家，在云巢音乐厅重聚，以琴声重现童年借海螺聆听音乐的羁绊，完成一场跨越时光的合奏。",
@@ -681,9 +1026,27 @@ export const SEASONS: Season[] = [
     "start": "2024-10-18",
     "end": "2025-01-06",
     "gifts": [
-      "毕业手持",
-      "毕业小型家具",
-      "毕业裤子"
+      {
+        "key": "s23-g1",
+        "name": "姆明季毕业手持",
+        "category": "毕业手持",
+        "image": "sky/gifts/s23-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s23-g2",
+        "name": "姆明季毕业小型家具",
+        "category": "毕业小型家具",
+        "image": "sky/gifts/s23-g2.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s23-g3",
+        "name": "姆明季毕业裤子",
+        "category": "毕业裤子",
+        "image": "sky/gifts/s23-g3.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "姆明谷（Moominvalley）",
     "theme": "与托芙·扬松笔下的姆明谷角色同行，帮助「看不见的孩子」妮妮（Ninny）重拾面容与色彩，讲述友谊、接纳与善意带来的改变。",
@@ -711,8 +1074,20 @@ export const SEASONS: Season[] = [
     "start": "2025-01-21",
     "end": "2025-04-14",
     "gifts": [
-      "毕业斗篷",
-      "毕业面具"
+      {
+        "key": "s24-g1",
+        "name": "彩染季毕业斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s24-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s24-g2",
+        "name": "彩染季毕业面具",
+        "category": "毕业面具",
+        "image": "sky/gifts/s24-g2.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "染色工坊 · 云巢",
     "theme": "光谱色彩重新绽放在光之王国。在染色工坊采集彩色暗植物，收集蝴蝶光汁制作染料，为可染色外观重新配色。",
@@ -739,8 +1114,20 @@ export const SEASONS: Season[] = [
     "start": "2025-04-24",
     "end": "2025-07-09",
     "gifts": [
-      "毕业面饰",
-      "毕业斗篷"
+      {
+        "key": "s25-g1",
+        "name": "青鸟面饰",
+        "category": "毕业面饰",
+        "image": "sky/gifts/s25-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s25-g2",
+        "name": "青鸟斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s25-g2.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "青鸟剧场（雨林）",
     "theme": "灵感源自莫里斯·梅特林克戏剧《青鸟》：雨林高地的孩童陷入深切忧伤，祖辈讲述能带来快乐的青鸟传说，玩家陪同家人踏上寻鸟之旅。",
@@ -770,8 +1157,20 @@ export const SEASONS: Season[] = [
     "start": "2025-07-30",
     "end": "2025-10-14",
     "gifts": [
-      "毕业发饰",
-      "毕业斗篷"
+      {
+        "key": "s26-g1",
+        "name": "双星季暮星篇毕业发饰",
+        "category": "毕业发饰",
+        "image": "sky/gifts/s26-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s26-g2",
+        "name": "双星季暮星篇毕业斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s26-g2.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "光遇影院 · 往昔王都",
     "theme": "叙事、玩法与电影融合的季节：季节任务即 TGC 动画剧集《Sky: The Two Embers – Part 1》的章节，深入往昔繁华王都的世界。",
@@ -800,9 +1199,27 @@ export const SEASONS: Season[] = [
     "start": "2025-10-24",
     "end": "2026-01-08",
     "gifts": [
-      "毕业鞋子",
-      "毕业裤子",
-      "毕业面饰"
+      {
+        "key": "s27-g1",
+        "name": "迁徙季毕业鞋子",
+        "category": "毕业鞋子",
+        "image": "sky/gifts/s27-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s27-g2",
+        "name": "迁徙季毕业裤子",
+        "category": "毕业裤子",
+        "image": "sky/gifts/s27-g2.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s27-g3",
+        "name": "迁徙季毕业面饰",
+        "category": "毕业面饰",
+        "image": "sky/gifts/s27-g3.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "迁徙营地 · 暮土",
     "theme": "在浓雾笼罩的暮土与晨岛迁徙营地，随光之生物一同迁徙、寻找归途，体悟彼此与生灵之间的深层联结。",
@@ -831,9 +1248,27 @@ export const SEASONS: Season[] = [
     "start": "2026-01-23",
     "end": "2026-04-09",
     "gifts": [
-      "毕业面具",
-      "毕业发型",
-      "毕业斗篷"
+      {
+        "key": "s28-g1",
+        "name": "织光季毕业面具",
+        "category": "毕业面具",
+        "image": "sky/gifts/s28-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s28-g2",
+        "name": "织光季毕业发型",
+        "category": "毕业发型",
+        "image": "sky/gifts/s28-g2.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s28-g3",
+        "name": "织光季毕业斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s28-g3.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "残灯墟（禁阁）",
     "theme": "织光阁中承载故事的灯笼破碎暗淡、记忆光点流散。与好友协力进入「残灯墟」，借助各式织光装置寻回碎片、修复灯笼，寻回遗落的往昔。",
@@ -861,8 +1296,20 @@ export const SEASONS: Season[] = [
     "start": "2026-04-23",
     "end": "2026-07-08",
     "gifts": [
-      "毕业发型",
-      "毕业斗篷"
+      {
+        "key": "s29-g1",
+        "name": "狂欢季毕业发型",
+        "category": "毕业发型",
+        "image": "sky/gifts/s29-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s29-g2",
+        "name": "狂欢季毕业斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s29-g2.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "漫游狂欢号",
     "theme": "友善的面孔归来，为全体光之子筹办演出：巡游狂欢船队「漫游狂欢号」抵达，玩家协助布置，并自创关卡，在笑声中尽情狂欢。",
@@ -890,9 +1337,27 @@ export const SEASONS: Season[] = [
     "start": "2026-07-17",
     "end": "2026-10-02",
     "gifts": [
-      "毕业发型",
-      "毕业斗篷",
-      "毕业大型家具"
+      {
+        "key": "s30-g1",
+        "name": "致梵高季毕业发型",
+        "category": "毕业发型",
+        "image": "sky/gifts/s30-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s30-g2",
+        "name": "致梵高季毕业斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s30-g2.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s30-g3",
+        "name": "致梵高季毕业大型家具",
+        "category": "毕业大型家具",
+        "image": "sky/gifts/s30-g3.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "星夜画廊",
     "theme": "灵感源自文森特·梵高的画作、生平与遗产。跟随 Johanna 重读梵高写给弟弟提奥的书信，穿越荷兰乡村、巴黎、阿尔勒、杏树与麦田，让色彩重返灰暗大地。",
@@ -922,9 +1387,27 @@ export const SEASONS: Season[] = [
     "endExpected": true,
     "ongoing": true,
     "gifts": [
-      "毕业发饰",
-      "毕业小型家具",
-      "毕业斗篷"
+      {
+        "key": "s31-g1",
+        "name": "珍珠季头饰",
+        "category": "毕业发饰",
+        "image": "sky/gifts/s31-g1.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s31-g2",
+        "name": "珍珠季双人聊天椅",
+        "category": "毕业小型家具",
+        "image": "sky/gifts/s31-g2.webp",
+        "imageKind": "icon"
+      },
+      {
+        "key": "s31-g3",
+        "name": "珍珠季波浪斗篷",
+        "category": "毕业斗篷",
+        "image": "sky/gifts/s31-g3.webp",
+        "imageKind": "icon"
+      }
     ],
     "location": "老渔夫的小岛 · 远海",
     "theme": "结识老渔夫，聆听他的故事，一同踏上大海上的冒险；航海、寻珠，讲述穿越至暗之后仍不低头的倔强与勇气。",
